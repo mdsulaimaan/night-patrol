@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "scout": "node src/scout.js"
   },
   "repository": {
     "type": "git",
