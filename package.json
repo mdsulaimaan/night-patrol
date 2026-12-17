@@ -1,0 +1,27 @@
+{
+  "name": "night-patrol",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mdsulaimaan/night-patrol.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/mdsulaimaan/night-patrol/issues"
+  },
+  "homepage": "https://github.com/mdsulaimaan/night-patrol#readme",
+  "dependencies": {
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0",
+    "dotenv": "^18.0.10"
+  }
+}
