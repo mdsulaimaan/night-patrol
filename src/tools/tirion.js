@@ -48,6 +48,11 @@ export class TirionRunner {
     const subEnv = {
       PATH: process.env.PATH || '',
       HOME: process.env.HOME || '',
+      TIRION_HOME: path.resolve('./runs/tirion-home'),
+      TIRION_PROVIDER: process.env.TIRION_PROVIDER || 'google',
+      TIRION_GOOGLE_API_KEY: process.env.GEMINI_API_KEY || '',
+      GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+      GOOGLE_API_KEY: process.env.GEMINI_API_KEY || '',
     };
 
     if (this.cfg.VORTEX_ENABLED) {
@@ -65,7 +70,6 @@ export class TirionRunner {
         '--cd', targetDir,
         '--format', 'result-json',
         '--timeout', (this.cfg.TIRION_TIMEOUT_SEC || 900).toString(),
-        '--prompt-permission-mode', 'fail-on-ask',
         '--prompt', `@${briefPath}`,
       ],
       env: subEnv,
