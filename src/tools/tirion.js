@@ -48,11 +48,6 @@ export class TirionRunner {
     const subEnv = {
       PATH: process.env.PATH || '',
       HOME: process.env.HOME || '',
-      TIRION_HOME: path.resolve('./runs/tirion-home'),
-      TIRION_PROVIDER: process.env.TIRION_PROVIDER || 'google',
-      TIRION_GOOGLE_API_KEY: process.env.GEMINI_API_KEY || '',
-      GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-      GOOGLE_API_KEY: process.env.GEMINI_API_KEY || '',
     };
 
     if (this.cfg.VORTEX_ENABLED) {
@@ -106,6 +101,9 @@ export class TirionRunner {
         parsedResult = JSON.parse(jsonMatch[0]);
       } else {
         parsedResult = JSON.parse(stdout);
+      }
+      if (parsedResult && parsedResult.error) {
+        logger.log('fixer', `Tirion subagent error: ${parsedResult.error}`);
       }
     } catch (e) {
       logger.log('fixer', `Could not parse structured JSON from Tirion stdout: ${e.message}`);
