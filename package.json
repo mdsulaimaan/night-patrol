@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "scout": "node src/scout.js"
+    "scout": "node src/scout.js",
+    "fix-one": "node src/fix-one.js"
   },
   "repository": {
     "type": "git",

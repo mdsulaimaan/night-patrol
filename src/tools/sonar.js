@@ -147,6 +147,9 @@ export class SonarClient {
   async getRuleDescription(ruleKey) {
     try {
       const params = new URLSearchParams({ key: ruleKey });
+      if (this.organization) {
+        params.append('organization', this.organization);
+      }
       const url = `${this.baseUrl}/api/rules/show?${params.toString()}`;
       const data = await this._fetchWithRetry(url);
       if (data.rule) {
