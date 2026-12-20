@@ -24,12 +24,23 @@ export class GitTool {
       throw new Error(`Refusing branch name that does not start with patrol/: ${branchName}`);
     }
 
+    let defaultBranch = 'master';
     try {
-      // Checkout or reset branch from origin/master or master
-      this._exec(`git checkout -B ${branchName} origin/master`);
+      const headRef = this._exec('git symbolic-ref refs/remotes/origin/HEAD').trim();
+      const parts = headRef.split('/');
+      const refName = parts[parts.length - 1];
+      if (refName) {
+        defaultBranch = refName;
+      }
+    } catch (e) {
+      // fallback to master
+    }
+
+    try {
+      this._exec(`git checkout -B ${branchName} origin/${defaultBranch}`);
     } catch (err) {
       try {
-        this._exec(`git checkout -B ${branchName} master`);
+        this._exec(`git checkout -B ${branchName} ${defaultBranch}`);
       } catch (err2) {
         this._exec(`git checkout -B ${branchName}`);
       }

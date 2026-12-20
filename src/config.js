@@ -37,6 +37,7 @@ export function loadConfig(env = process.env) {
     MAX_FILES_PER_FIX: parseInt(env.MAX_FILES_PER_FIX || '3', 10),
     MAX_LINES_PER_FIX: parseInt(env.MAX_LINES_PER_FIX || '80', 10),
     TIRION_TIMEOUT_SEC: parseInt(env.TIRION_TIMEOUT_SEC || '900', 10),
+    VORTEX_ENABLED: env.VORTEX_ENABLED === 'true',
   };
 }
 
