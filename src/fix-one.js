@@ -153,7 +153,10 @@ async function runFixOne() {
     console.log(`\nPull Request Link: ${pr.html_url}`);
 
     // Wait for SonarQube quality gate / analysis result
-    const sonarResult = await courier.waitForSonar(pr.number, finding.key);
+    const sonarResult = await courier.waitForSonar(pr.number, finding.key).catch(err => {
+      logger.log('courier', `SonarQube wait failed: ${err.message}`);
+      return 'error';
+    });
     console.log(`SonarQube Result: ${sonarResult}`);
   }
 }
