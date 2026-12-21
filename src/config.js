@@ -31,7 +31,7 @@ export function loadConfig(env = process.env) {
     SONAR_PROJECT_KEY: env.SONAR_PROJECT_KEY || '',
     SONAR_REGION: env.SONAR_REGION || 'eu',
     PATROL_MODEL: env.PATROL_MODEL || 'gemini-2.5-flash',
-    TIRION_BIN: env.TIRION_BIN || 'tirion',
+    TIRION_BIN: env.TIRION_BIN || '/Users/sulaismacbook/.tirion/cache/global/self-command/063fa10ec3d08258/tirion',
     SHIFT_HOURS: parseInt(env.SHIFT_HOURS || '7', 10),
     PAUSE_BETWEEN_FINDINGS_MIN: parseInt(env.PAUSE_BETWEEN_FINDINGS_MIN || '12', 10),
     MAX_PRS_PER_NIGHT: parseInt(env.MAX_PRS_PER_NIGHT || '15', 10),
