@@ -28,7 +28,8 @@ export class TirionRunner {
         TIRION_VORTEX_ORGANIZATION: this.cfg.SONAR_ORG || '',
         TIRION_VORTEX_PROJECT: this.cfg.SONAR_PROJECT_KEY || '',
       };
-      const output = execSync('tirion vortex status', { encoding: 'utf8', env });
+      const tirionBin = this.cfg.TIRION_BIN || 'tirion';
+      const output = execSync(`${tirionBin} vortex status`, { encoding: 'utf8', env });
       logger.log('fixer', `Vortex status check passed: ${output.trim()}`);
       return true;
     } catch (err) {

@@ -28,7 +28,8 @@ export class Logger {
   log(agent, message, meta = {}) {
     this._ensureDir();
     const timestamp = new Date().toISOString();
-    const humanLine = `[${timestamp}] [${agent.toUpperCase()}] ${message}`;
+    const sanitizedMsg = String(message || '').replace(/[\r\n]/g, '_');
+    const humanLine = `[${timestamp}] [${agent.toUpperCase()}] ${sanitizedMsg}`;
     if (Object.keys(meta).length > 0) {
       // append meta summary or stringify if needed for human log
     }

@@ -32,8 +32,9 @@ async function runScout() {
     );
     console.log(`\nTotal findings in ledger: ${ledger.findings.length} (Newly added: ${added})`);
   } catch (err) {
-    logger.log('scout', `Scout run failed: ${err.message}`);
-    console.error(`[Scout Error] ${err.message}`);
+    const sanitizedMsg = String(err.message || '').replace(/[\r\n]/g, '_');
+    logger.log('scout', `Scout run failed: ${sanitizedMsg}`);
+    console.error(`[Scout Error] ${sanitizedMsg}`);
     process.exit(1);
   }
 }
