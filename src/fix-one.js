@@ -6,6 +6,8 @@ import Ledger from './ledger.js';
 import GitTool from './tools/git.js';
 import SonarClient from './tools/sonar.js';
 import TirionRunner from './tools/tirion.js';
+import Checker from './tools/checks.js';
+import Courier from './tools/github.js';
 import logger from './log.js';
 import fs from 'fs';
 import path from 'path';
@@ -14,14 +16,19 @@ import config from './config.js';
 
 async function runFixOne() {
   const args = process.argv.slice(2);
+  const prFlagIndex = args.indexOf('--pr');
+  const withPr = prFlagIndex !== -1;
+  if (withPr) {
+    args.splice(prFlagIndex, 1);
+  }
   const issueKey = args[0];
 
   if (!issueKey) {
-    console.error('Usage: npm run fix-one -- <issue-key>');
+    console.error('Usage: npm run fix-one [--pr] -- <issue-key>');
     process.exit(1);
   }
 
-  logger.log('fixer', `Starting fix-one for finding key: ${issueKey}`);
+  logger.log('fixer', `Starting fix-one for finding key: ${issueKey} (withPr: ${withPr})`);
 
   const ledger = new Ledger();
   let finding = ledger.findings.find(f => f.key === issueKey);
@@ -99,21 +106,17 @@ async function runFixOne() {
     process.exit(1);
   }
 
-  // Run pytest in target's .venv
+  // Run Checker (pytest + guard rails)
   ledger.updateFinding(finding.key, { status: 'testing' });
-  logger.log('fixer', 'Running pytest in target repository...');
-  try {
-    const venvPython = path.join(config.TARGET_REPO_DIR, '.venv', 'bin', 'pytest');
-    const pythonCmd = fs.existsSync(venvPython) ? venvPython : 'pytest';
-    const testOutput = execSync(pythonCmd, { cwd: config.TARGET_REPO_DIR, encoding: 'utf8' });
-    logger.log('fixer', `Pytest passed:\n${testOutput}`);
-    console.log('[Fixer] Pytest passed successfully.');
-  } catch (err) {
-    logger.log('fixer', `Pytest failed: ${err.message}`);
-    ledger.updateFinding(finding.key, { status: 'failed', reason: `Pytest failure: ${err.message}` });
-    console.error(`[Fixer Error] Pytest failed: ${err.message}`);
+  const checker = new Checker();
+  const checkResult = checker.runChecks({ targetDir: config.TARGET_REPO_DIR });
+  if (!checkResult.passed) {
+    logger.log('fixer', `Guard rails or pytest failed: ${checkResult.reason}`);
+    ledger.updateFinding(finding.key, { status: 'failed', reason: checkResult.reason });
+    console.error(`[Fixer Error] Guard rail check failed: ${checkResult.reason}`);
     process.exit(1);
   }
+  console.log('[Fixer] Pytest and guard rail checks passed successfully.');
 
   // Get diff stats
   const stats = git.diffStats();
@@ -126,6 +129,36 @@ async function runFixOne() {
   console.log(`Branch: ${branchName}`);
   console.log(`Diff Summary:\n${stats.summary}`);
   console.log(`\nTirion Summary:\n${tirionResult.finalText}`);
+
+  if (withPr) {
+    // Push branch and open or reuse PR using Courier
+    try {
+      git.pushBranch(branchName);
+    } catch (e) {
+      console.log(`[Courier] Push branch warning/error: ${e.message}`);
+    }
+
+    const courier = new Courier();
+    const ruleTitle = ruleDesc.name || finding.rule;
+    const title = `Night Patrol: ${ruleTitle} in ${finding.file}`;
+    let testDiff = '';
+    try {
+      testDiff = execSync('git diff origin/master -- tests/', { cwd: config.TARGET_REPO_DIR, encoding: 'utf8' });
+    } catch (e) {
+      // ignore diff error if no origin/master
+    }
+    const body = `### Finding\n- **Key**: ${finding.key}\n- **Rule**: ${ruleTitle} (${finding.rule})\n- **File**: \`${finding.file}:${finding.line}\`\n- **Message**: ${finding.message}\n\n### Tirion's Summary\n${tirionResult.finalText}\n\n### Proving Test\n\`\`\`python\n${testDiff || 'See tests/ directory'}\n\`\`\`\n\nOpened by Night Patrol overnight. Not merged: a human reviews it in the morning.`;
+
+    const pr = await courier.openOrReusePullRequest(branchName, title, body);
+    console.log(`\nPull Request Link: ${pr.html_url}`);
+
+    // Wait for SonarQube quality gate / analysis result
+    const sonarResult = await courier.waitForSonar(pr.number, finding.key).catch(err => {
+      logger.log('courier', `SonarQube wait failed: ${err.message}`);
+      return 'error';
+    });
+    console.log(`SonarQube Result: ${sonarResult}`);
+  }
 }
 
 runFixOne();

@@ -28,7 +28,8 @@ export class TirionRunner {
         TIRION_VORTEX_ORGANIZATION: this.cfg.SONAR_ORG || '',
         TIRION_VORTEX_PROJECT: this.cfg.SONAR_PROJECT_KEY || '',
       };
-      const output = execSync('tirion vortex status', { encoding: 'utf8', env });
+      const tirionBin = this.cfg.TIRION_BIN || 'tirion';
+      const output = execSync(`${tirionBin} vortex status`, { encoding: 'utf8', env });
       logger.log('fixer', `Vortex status check passed: ${output.trim()}`);
       return true;
     } catch (err) {
@@ -65,7 +66,6 @@ export class TirionRunner {
         '--cd', targetDir,
         '--format', 'result-json',
         '--timeout', (this.cfg.TIRION_TIMEOUT_SEC || 900).toString(),
-        '--prompt-permission-mode', 'fail-on-ask',
         '--prompt', `@${briefPath}`,
       ],
       env: subEnv,
@@ -102,6 +102,9 @@ export class TirionRunner {
         parsedResult = JSON.parse(jsonMatch[0]);
       } else {
         parsedResult = JSON.parse(stdout);
+      }
+      if (parsedResult && parsedResult.error) {
+        logger.log('fixer', `Tirion subagent error: ${parsedResult.error}`);
       }
     } catch (e) {
       logger.log('fixer', `Could not parse structured JSON from Tirion stdout: ${e.message}`);
