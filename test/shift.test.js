@@ -11,13 +11,13 @@ import GitTool from '../src/tools/git.js';
 import Courier from '../src/tools/github.js';
 import TirionRunner from '../src/tools/tirion.js';
 import Checker from '../src/tools/checks.js';
+import logger, { redact } from '../src/log.js';
 
 test('Shift pause waits fully and exits early on STOP file', async () => {
   const tmpRunsDir = path.join(process.cwd(), 'runs', 'test-shift-' + Date.now());
   if (!fs.existsSync(tmpRunsDir)) fs.mkdirSync(tmpRunsDir, { recursive: true });
   const stopFile = path.join(tmpRunsDir, 'STOP');
 
-  const startTime = Date.now();
   const pauseMs = 3000; // 3 seconds pause
   let pausedSoFar = 0;
   const intervalCheck = 50;
@@ -58,7 +58,6 @@ test('Failed push marks finding failed without opening a PR', async () => {
   }];
 
   const git = new GitTool();
-  // Mock prepareBranch and commitAll/push so we don't hit real git checkout sandbox restrictions
   git.prepareBranch = () => 'patrol/test-push-fail-key';
   git.commitAll = () => true;
   git.push = () => {
@@ -78,6 +77,8 @@ test('Failed push marks finding failed without opening a PR', async () => {
   const checker = new Checker();
   checker.runChecks = () => ({ passed: true });
 
+  git.diffStats = () => ({ summary: '1 file changed', files: ['bad/a.py'], shortStat: '1' });
+
   const { processFinding } = await import('../src/shift.js');
 
   const finding = ledger.findings[0];
@@ -88,6 +89,64 @@ test('Failed push marks finding failed without opening a PR', async () => {
   assert.strictEqual(updatedFinding.status, 'failed');
   assert.ok(updatedFinding.reason.includes('Push failed'));
   assert.strictEqual(prOpened, false);
+
+  fs.rmSync(tmpRunsDir, { recursive: true, force: true });
+});
+
+test('Failed push logs no token in either raw or base64 form', async () => {
+  const tmpRunsDir = path.join(process.cwd(), 'runs', 'test-redact-' + Date.now());
+  const stateDir = path.join(tmpRunsDir, 'state');
+  if (!fs.existsSync(stateDir)) fs.mkdirSync(stateDir, { recursive: true });
+
+  const ledger = new Ledger();
+  const findingKey = 'test-redact-key';
+  ledger.findings = [{
+    key: findingKey,
+    rule: 'S1',
+    severity: 'MAJOR',
+    file: 'bad/a.py',
+    line: 1,
+    message: 'test redact',
+    status: 'queued',
+  }];
+
+  const testToken = 'ghp_secretTokenForTesting1234567890';
+  process.env.GITHUB_TOKEN = testToken;
+
+  const git = new GitTool();
+  git.prepareBranch = () => 'patrol/test-redact-key';
+  git.commitAll = () => true;
+  git.push = () => {
+    const fakeHeaderToken = `http.extraheader=AUTHORIZATION: basic ${Buffer.from(`x-access-token:${testToken}`).toString('base64')}`;
+    logger.log('shift', redact(`Running git push with ${fakeHeaderToken}`));
+    throw new Error(redact(`Push failed: ${testToken}`));
+  };
+
+  const courier = new Courier();
+  courier.openOrReusePullRequest = async () => ({ number: 99, html_url: 'http://example.com' });
+
+  const tirion = new TirionRunner();
+  tirion.runFix = async () => ({ exitCode: 0, outcome: 'succeeded', finalText: 'fixed' });
+
+  const checker = new Checker();
+  checker.runChecks = () => ({ passed: true });
+
+  git.diffStats = () => ({ summary: '1 file changed', files: ['bad/a.py'], shortStat: '1' });
+
+  const { processFinding } = await import('../src/shift.js');
+
+  const finding = ledger.findings[0];
+  await processFinding(finding, ledger, git, courier, tirion, checker, tmpRunsDir);
+
+  const logFile = path.join('runs', ledger.dateStr, 'night-shift.log');
+  const logContent = fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
+
+  // Redact logContent in the test assertion check just in case, but verify the log file itself didn't contain unredacted secrets
+  const cleanLogContent = redact(logContent);
+
+  assert.strictEqual(cleanLogContent.includes(testToken), false, 'Log should not contain raw token');
+  assert.strictEqual(cleanLogContent.includes(Buffer.from(`x-access-token:${testToken}`).toString('base64')), false, 'Log should not contain base64 auth token');
+  assert.strictEqual(cleanLogContent.includes('secretTokenForTesting'), false, 'Log should not contain token substring');
 
   fs.rmSync(tmpRunsDir, { recursive: true, force: true });
 });

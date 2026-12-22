@@ -86,7 +86,16 @@ export class Ledger {
   }
 
   getNextQueued() {
-    return this.findings.find(f => f.status === 'queued') || null;
+    // Sort queued findings: bad/ app code first, skip .github/ and utils/
+    const queued = this.findings.filter(f => f.status === 'queued');
+    queued.sort((a, b) => {
+      const isBadA = a.file.startsWith('bad/');
+      const isBadB = b.file.startsWith('bad/');
+      if (isBadA && !isBadB) return -1;
+      if (!isBadA && isBadB) return 1;
+      return 0;
+    });
+    return queued[0] || null;
   }
 
   updateFinding(key, updates) {

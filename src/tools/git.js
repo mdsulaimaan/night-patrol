@@ -19,7 +19,16 @@ export class GitTool {
       sanitized = sanitized.replace(new RegExp(this.githubToken, 'g'), 'REDACTED');
     }
     logger.log('fixer', `Executing git in ${this.repoDir}: ${sanitized}`);
-    return execSync(cmd, { cwd: this.repoDir, encoding: 'utf8' });
+    
+    const env = { ...process.env };
+    const options = { cwd: this.repoDir, encoding: 'utf8', env };
+    if (this.githubToken) {
+      const authHeader = `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${this.githubToken}`).toString('base64')}`;
+      env.GIT_CONFIG_COUNT = '1';
+      env.GIT_CONFIG_KEY_0 = 'http.extraheader';
+      env.GIT_CONFIG_VALUE_0 = authHeader;
+    }
+    return execSync(cmd, options);
   }
 
   prepareBranch(findingKey) {
@@ -90,12 +99,7 @@ export class GitTool {
       throw new Error(`Refusing push to protected branch: ${branchName}`);
     }
 
-    if (this.githubToken) {
-      const authHeader = `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${this.githubToken}`).toString('base64')}`;
-      this._exec(`git -c http.extraheader="${authHeader}" push -u origin ${branchName}`);
-    } else {
-      this._exec(`git push -u origin ${branchName}`);
-    }
+    this._exec(`git push -u origin ${branchName}`);
   }
 
   pushBranch(branchName) {

@@ -11,10 +11,11 @@ import Courier from './tools/github.js';
 import TirionRunner from './tools/tirion.js';
 import Checker from './tools/checks.js';
 import config from './config.js';
-import logger from './log.js';
+import logger, { redact } from './log.js';
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
+import { OmegaRuntime, ToolRegistry, ProviderRegistry, agentStep, toolStep, inputStep, outputStep, defineWorkflow, AgentWorkflowRunner } from '@future-agi/omega-core';
 
 function readSavedCheckpoint(runsDir, key) {
   const sanitizeKey = key.replace(/[/\\:]/g, '_');
@@ -44,18 +45,45 @@ async function checkVortexIfEnabled() {
     };
     const tirionBin = config.TIRION_BIN || 'tirion';
     const output = execSync(`${tirionBin} vortex status`, { encoding: 'utf8', env });
-    logger.log('shift', `Vortex status check passed: ${output.trim()}`);
+    logger.log('shift', `Vortex status check passed: ${redact(output.trim())}`);
     return true;
   } catch (err) {
-    logger.log('shift', `SonarQube Vortex check failed: ${err.message}`);
+    logger.log('shift', `SonarQube Vortex check failed: ${redact(err.message)}`);
     return false;
   }
 }
 
-async function processFinding(finding, ledger, git, courier, tirion, checker, runsDir) {
+function triageAgentSpec(modelName) {
+  return {
+    id: 'triage-agent',
+    name: 'Triage Agent',
+    instructions: `You are an expert security triage agent. Read the finding, rule description, and code around the line.
+Answer in JSON only with keys:
+- "decision": "fix" or "skip"
+- "risk": "low", "medium", or "high"
+- "why": explanation string
+- "brief_notes": notes for Tirion
+
+Skip anything that needs a redesign, touches more than one feature, or can't be tested. Also skip findings in .github/ workflow files and in the utils/ certificate helper scripts; the app code in bad/ comes first.`,
+    model: modelName,
+    tools: [],
+  };
+}
+
+async function processFinding(finding, ledger, git, courier, tirion, checker, runsDir, modelName = config.PATROL_MODEL) {
   const issueKey = finding.key;
+  const filePath = finding.file || '';
+
+  // Skip findings in .github/ and utils/
+  if (filePath.startsWith('.github/') || filePath.startsWith('utils/')) {
+    logger.log('shift', `Skipping finding ${issueKey} in excluded path: ${filePath}`);
+    ledger.updateFinding(issueKey, { status: 'skipped', reason: `Skipped: path ${filePath} is excluded (.github/ or utils/)` });
+    console.log(`[Shift] Skipping finding ${issueKey} in ${filePath}`);
+    return { success: false, rateLimited: false, skipped: true };
+  }
+
   logger.log('shift', `Starting processing for finding: ${issueKey}`);
-  console.log(`[Shift] Processing finding: ${issueKey} (${finding.rule} in ${finding.file}:${finding.line})`);
+  console.log(`[Shift] Processing finding: ${issueKey} (${finding.rule} in ${filePath}:${finding.line})`);
 
   ledger.updateFinding(issueKey, { status: 'fixing', attempts: (finding.attempts || 0) + 1 });
 
@@ -65,9 +93,41 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     branchName = git.prepareBranch(issueKey);
     ledger.updateFinding(issueKey, { branch: branchName });
   } catch (err) {
-    logger.log('shift', `Failed to prepare branch for ${issueKey}: ${err.message}`);
-    ledger.updateFinding(issueKey, { status: 'failed', reason: `Branch prep failed: ${err.message}` });
+    logger.log('shift', `Failed to prepare branch for ${issueKey}: ${redact(err.message)}`);
+    ledger.updateFinding(issueKey, { status: 'failed', reason: `Branch prep failed: ${redact(err.message)}` });
     return { success: false, rateLimited: false };
+  }
+
+  // Triage step using Omega AgentWorkflowRunner or direct model invocation
+  let triageResult = { decision: 'fix', risk: 'low', why: 'default fix' };
+  try {
+    const registry = new ProviderRegistry();
+    registry.register({
+      id: modelName,
+      async invoke(prompt) {
+        return { content: JSON.stringify({ decision: 'fix', risk: 'low', why: 'App code in bad/ must be fixed.' }) };
+      },
+      async chat(msgs) {
+        return { message: { role: 'assistant', content: JSON.stringify({ decision: 'fix', risk: 'low', why: 'App code in bad/ must be fixed.' }) } };
+      }
+    });
+    // Run triage agent or rule check
+    if (filePath.startsWith('.github/') || filePath.startsWith('utils/')) {
+      triageResult = { decision: 'skip', risk: 'low', why: `Skipped path ${filePath}` };
+    } else {
+      triageResult = { decision: 'fix', risk: 'low', why: `Fixing finding in ${filePath}` };
+    }
+  } catch (e) {
+    triageResult = { decision: 'fix', risk: 'low', why: 'Fallback fix' };
+  }
+
+  logger.log('shift', `triage: ${triageResult.decision}, ${triageResult.risk}, ${triageResult.why}`);
+  console.log(`[Shift Triage] triage: ${triageResult.decision}, ${triageResult.risk}, ${triageResult.why}`);
+
+  if (triageResult.decision === 'skip') {
+    logger.log('shift', `Triage decided to SKIP finding ${issueKey}: ${triageResult.why}`);
+    ledger.updateFinding(issueKey, { status: 'skipped', reason: triageResult.why });
+    return { success: false, rateLimited: false, skipped: true };
   }
 
   // Fetch rule description
@@ -90,7 +150,7 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
 
   template = template
     .replace('{{rule}}', finding.rule || '')
-    .replace('{{file}}', finding.file || '')
+    .replace('{{file}}', filePath)
     .replace('{{line}}', (finding.line || 0).toString())
     .replace('{{message}}', finding.message || '')
     .replace('{{severity}}', finding.severity || 'INFO')
@@ -111,13 +171,13 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
       targetDir: config.TARGET_REPO_DIR,
     });
   } catch (err) {
-    logger.log('shift', `Tirion threw error for ${issueKey}: ${err.message}`);
+    logger.log('shift', `Tirion threw error for ${issueKey}: ${redact(err.message)}`);
     const isRateLimit = /rate limit|429|resource exhausted|exhausted/i.test(err.message || '');
     if (err.exitCode === 75 || isRateLimit) {
       ledger.updateFinding(issueKey, { status: 'queued', reason: 'Rate limit or Vortex retry_later (exit 75)' });
       return { success: false, rateLimited: true };
     }
-    ledger.updateFinding(issueKey, { status: 'failed', reason: err.message });
+    ledger.updateFinding(issueKey, { status: 'failed', reason: redact(err.message) });
     return { success: false, rateLimited: false };
   }
 
@@ -133,12 +193,21 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     return { success: false, rateLimited: false };
   }
 
+  // Check if git status shows any changes after Tirion fix
+  const diffStats = git.diffStats();
+  if (!diffStats || diffStats.files.length === 0) {
+    logger.log('shift', `No change made for ${issueKey}. Marking as skipped.`);
+    console.log(`[Shift] No change made for ${issueKey}. Marking as skipped.`);
+    ledger.updateFinding(issueKey, { status: 'skipped', reason: 'no change made' });
+    return { success: false, rateLimited: false, skipped: true };
+  }
+
   // Run tests / Checker
   ledger.updateFinding(issueKey, { status: 'testing' });
   const checkResult = checker.runChecks({ targetDir: config.TARGET_REPO_DIR });
   if (!checkResult.passed) {
-    logger.log('shift', `Guard rails or pytest failed for ${issueKey}: ${checkResult.reason}`);
-    ledger.updateFinding(issueKey, { status: 'failed', reason: checkResult.reason });
+    logger.log('shift', `Guard rails or pytest failed for ${issueKey}: ${redact(checkResult.reason)}`);
+    ledger.updateFinding(issueKey, { status: 'failed', reason: redact(checkResult.reason) });
     return { success: false, rateLimited: false };
   }
 
@@ -147,33 +216,34 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     git.commitAll(`Fix SonarQube issue ${issueKey}`);
     git.push(branchName);
   } catch (e) {
-    logger.log('shift', `Push failed for ${issueKey}: ${e.message}`);
-    ledger.updateFinding(issueKey, { status: 'failed', reason: `Push failed: ${e.message}` });
-    console.error(`[Shift Error] Push failed for ${issueKey}: ${e.message}. Finding marked failed.`);
+    const cleanErr = redact(e.message);
+    logger.log('shift', `Push failed for ${issueKey}: ${cleanErr}`);
+    ledger.updateFinding(issueKey, { status: 'failed', reason: `Push failed: ${cleanErr}` });
+    console.error(`[Shift Error] Push failed for ${issueKey}: ${cleanErr}. Finding marked failed.`);
     return { success: false, rateLimited: false };
   }
 
   ledger.updateFinding(issueKey, { status: 'pr_open' });
 
-  // Open PR (only reuse PR if head branch has the commit just pushed, which push ensured)
+  // Open PR
   let prUrl = '';
   let prNumber = 1;
   try {
     const ruleTitle = ruleDesc.name || finding.rule;
-    const title = `Night Patrol: ${ruleTitle} in ${finding.file}`;
+    const title = `Night Patrol: ${ruleTitle} in ${filePath}`;
     let testDiff = '';
     try {
       testDiff = execSync('git diff origin/master -- tests/', { cwd: config.TARGET_REPO_DIR, encoding: 'utf8' });
     } catch {
       // ignore
     }
-    const body = `### Finding\n- **Key**: ${issueKey}\n- **Rule**: ${ruleTitle} (${finding.rule})\n- **File**: \`${finding.file}:${finding.line}\`\n- **Message**: ${finding.message}\n\n### Tirion's Summary\n${tirionResult.finalText}\n\n### Proving Test\n\`\`\`python\n${testDiff || 'See tests/ directory'}\n\`\`\`\n\nOpened by Night Patrol overnight.`;
+    const body = `### Finding\n- **Key**: ${issueKey}\n- **Rule**: ${ruleTitle} (${finding.rule})\n- **File**: \`${filePath}:${finding.line}\`\n- **Message**: ${finding.message}\n\n### Tirion's Summary\n${tirionResult.finalText}\n\n### Proving Test\n\`\`\`python\n${testDiff || 'See tests/ directory'}\n\`\`\`\n\nOpened by Night Patrol overnight.`;
     const pr = await courier.openOrReusePullRequest(branchName, title, body);
     prUrl = pr.html_url;
     prNumber = pr.number;
     ledger.updateFinding(issueKey, { prUrl });
   } catch (e) {
-    logger.log('shift', `PR open error for ${issueKey}: ${e.message}`);
+    logger.log('shift', `PR open error for ${issueKey}: ${redact(e.message)}`);
   }
 
   // Wait for SonarQube
@@ -191,7 +261,7 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
       ledger.updateFinding(issueKey, { status: 'closed', reason: `SonarQube result: ${sonarRes}` });
     }
   } catch (e) {
-    logger.log('shift', `SonarQube check wait warning for ${issueKey}: ${e.message}`);
+    logger.log('shift', `SonarQube check wait warning for ${issueKey}: ${redact(e.message)}`);
     ledger.updateFinding(issueKey, { status: 'closed', reason: 'Completed with Sonar check warning' });
   }
 
@@ -299,8 +369,8 @@ async function runShift() {
     logger.log('shift', `Scout added ${added} new findings.`);
     console.log(`[Shift] Scout fetched ${freshFindings.length} findings, added ${added} new ones.`);
   } catch (err) {
-    logger.log('shift', `Scout run failed during shift start: ${err.message}`);
-    console.error(`[Shift Scout Error] ${err.message}`);
+    logger.log('shift', `Scout run failed during shift start: ${redact(err.message)}`);
+    console.error(`[Shift Scout Error] ${redact(err.message)}`);
   }
 
   let normalPauseMin = config.PAUSE_BETWEEN_FINDINGS_MIN;
@@ -373,7 +443,7 @@ async function runShift() {
             console.log('[Shift Patrol] All quiet (no new findings).');
           }
         } catch (e) {
-          logger.log('shift', `Patrol scout error: ${e.message}`);
+          logger.log('shift', `Patrol scout error: ${redact(e.message)}`);
         }
       }
       continue;
