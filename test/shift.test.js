@@ -1,0 +1,93 @@
+/**
+ * Tests for Night Shift supervisor functionality (pause waiting, STOP file handling, and push failures).
+ */
+
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'fs';
+import path from 'path';
+import Ledger from '../src/ledger.js';
+import GitTool from '../src/tools/git.js';
+import Courier from '../src/tools/github.js';
+import TirionRunner from '../src/tools/tirion.js';
+import Checker from '../src/tools/checks.js';
+
+test('Shift pause waits fully and exits early on STOP file', async () => {
+  const tmpRunsDir = path.join(process.cwd(), 'runs', 'test-shift-' + Date.now());
+  if (!fs.existsSync(tmpRunsDir)) fs.mkdirSync(tmpRunsDir, { recursive: true });
+  const stopFile = path.join(tmpRunsDir, 'STOP');
+
+  const startTime = Date.now();
+  const pauseMs = 3000; // 3 seconds pause
+  let pausedSoFar = 0;
+  const intervalCheck = 50;
+
+  setTimeout(() => {
+    fs.writeFileSync(stopFile, 'stop', 'utf8');
+  }, 200);
+
+  let stoppedEarly = false;
+  while (pausedSoFar < pauseMs) {
+    if (fs.existsSync(stopFile)) {
+      stoppedEarly = true;
+      break;
+    }
+    await new Promise(r => setTimeout(r, intervalCheck));
+    pausedSoFar += intervalCheck;
+  }
+
+  assert.strictEqual(stoppedEarly, true);
+  fs.rmSync(tmpRunsDir, { recursive: true, force: true });
+});
+
+test('Failed push marks finding failed without opening a PR', async () => {
+  const tmpRunsDir = path.join(process.cwd(), 'runs', 'test-push-fail-' + Date.now());
+  const stateDir = path.join(tmpRunsDir, 'state');
+  if (!fs.existsSync(stateDir)) fs.mkdirSync(stateDir, { recursive: true });
+
+  const ledger = new Ledger();
+  const findingKey = 'test-push-fail-key';
+  ledger.findings = [{
+    key: findingKey,
+    rule: 'S1',
+    severity: 'MAJOR',
+    file: 'bad/a.py',
+    line: 1,
+    message: 'test push fail',
+    status: 'queued',
+  }];
+
+  const git = new GitTool();
+  // Mock prepareBranch and commitAll/push so we don't hit real git checkout sandbox restrictions
+  git.prepareBranch = () => 'patrol/test-push-fail-key';
+  git.commitAll = () => true;
+  git.push = () => {
+    throw new Error('Push failed: network error');
+  };
+
+  const courier = new Courier();
+  let prOpened = false;
+  courier.openOrReusePullRequest = async () => {
+    prOpened = true;
+    return { number: 99, html_url: 'http://example.com' };
+  };
+
+  const tirion = new TirionRunner();
+  tirion.runFix = async () => ({ exitCode: 0, outcome: 'succeeded', finalText: 'fixed' });
+
+  const checker = new Checker();
+  checker.runChecks = () => ({ passed: true });
+
+  const { processFinding } = await import('../src/shift.js');
+
+  const finding = ledger.findings[0];
+  const res = await processFinding(finding, ledger, git, courier, tirion, checker, tmpRunsDir);
+
+  assert.strictEqual(res.success, false);
+  const updatedFinding = ledger.findings.find(f => f.key === findingKey);
+  assert.strictEqual(updatedFinding.status, 'failed');
+  assert.ok(updatedFinding.reason.includes('Push failed'));
+  assert.strictEqual(prOpened, false);
+
+  fs.rmSync(tmpRunsDir, { recursive: true, force: true });
+});

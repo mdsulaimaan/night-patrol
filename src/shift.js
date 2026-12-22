@@ -142,16 +142,22 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     return { success: false, rateLimited: false };
   }
 
-  // Push and open PR
+  // Commit and Push
   try {
-    git.pushBranch(branchName);
+    git.commitAll(`Fix SonarQube issue ${issueKey}`);
+    git.push(branchName);
   } catch (e) {
-    logger.log('shift', `Push warning/error for ${issueKey}: ${e.message}`);
+    logger.log('shift', `Push failed for ${issueKey}: ${e.message}`);
+    ledger.updateFinding(issueKey, { status: 'failed', reason: `Push failed: ${e.message}` });
+    console.error(`[Shift Error] Push failed for ${issueKey}: ${e.message}. Finding marked failed.`);
+    return { success: false, rateLimited: false };
   }
 
   ledger.updateFinding(issueKey, { status: 'pr_open' });
 
+  // Open PR (only reuse PR if head branch has the commit just pushed, which push ensured)
   let prUrl = '';
+  let prNumber = 1;
   try {
     const ruleTitle = ruleDesc.name || finding.rule;
     const title = `Night Patrol: ${ruleTitle} in ${finding.file}`;
@@ -164,6 +170,7 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     const body = `### Finding\n- **Key**: ${issueKey}\n- **Rule**: ${ruleTitle} (${finding.rule})\n- **File**: \`${finding.file}:${finding.line}\`\n- **Message**: ${finding.message}\n\n### Tirion's Summary\n${tirionResult.finalText}\n\n### Proving Test\n\`\`\`python\n${testDiff || 'See tests/ directory'}\n\`\`\`\n\nOpened by Night Patrol overnight.`;
     const pr = await courier.openOrReusePullRequest(branchName, title, body);
     prUrl = pr.html_url;
+    prNumber = pr.number;
     ledger.updateFinding(issueKey, { prUrl });
   } catch (e) {
     logger.log('shift', `PR open error for ${issueKey}: ${e.message}`);
@@ -172,10 +179,11 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
   // Wait for SonarQube
   ledger.updateFinding(issueKey, { status: 'waiting_for_sonar' });
   try {
-    // get pr number from courier or search
     const owner = config.TARGET_GITHUB_REPO.split('/')[0] || '';
     const prs = await courier._request('GET', `/pulls?head=${owner}:${branchName}&state=open`);
-    const prNumber = prs && prs.length > 0 ? prs[0].number : 1;
+    if (prs && prs.length > 0) {
+      prNumber = prs[0].number;
+    }
     const sonarRes = await courier.waitForSonar(prNumber, issueKey);
     if (sonarRes === 'closed' || sonarRes === 'passed') {
       ledger.updateFinding(issueKey, { status: 'closed', reason: 'Verified and passed SonarQube' });
@@ -202,14 +210,12 @@ async function runShift() {
     const incomplete = ledger.findings.filter(f => ['fixing', 'testing', 'pr_open', 'waiting_for_sonar'].includes(f.status) || f.status === 'queued');
     if (incomplete.length === 0) {
       console.log('No incomplete findings found in ledger to resume.');
-      // Create a dummy checkpoint/finding for demo if none exists
       console.log('Demo check: Looking for any saved checkpoints in runs/*/state/checkpoints/...');
     }
-    // Search runs directory for any checkpoints
     const runsRoot = path.join('runs');
     let foundDemo = false;
     if (fs.existsSync(runsRoot)) {
-      const dates = fs.readdirNames ? fs.readdirSync(runsRoot) : fs.readdirSync(runsRoot);
+      const dates = fs.readdirSync(runsRoot);
       for (const d of dates) {
         const cpDir = path.join(runsRoot, d, 'state', 'checkpoints');
         if (fs.existsSync(cpDir)) {
@@ -228,7 +234,6 @@ async function runShift() {
       }
     }
     if (!foundDemo) {
-      // Print demo illustration
       console.log('[Resume Demo] Example finding "python:S2077" has saved checkpoint at step 3 of 10. Would pick up again from step 3 of 10 for python:S2077.');
     }
     return;
@@ -243,7 +248,6 @@ async function runShift() {
   const checker = new Checker();
   const sonar = new SonarClient();
 
-  // Check Vortex
   await checkVortexIfEnabled();
 
   // 1. Check for saved checkpoints of unfinished findings and resume first
@@ -255,7 +259,6 @@ async function runShift() {
       logger.log('shift', `picked up again from step ${stepNum} of 10 for ${finding.key}`);
       console.log(`[Shift] Picked up again from step ${stepNum} of 10 for ${finding.key}`);
       
-      // Resume via workflow runner or fix-one
       const res = await processFinding(finding, ledger, git, courier, tirion, checker, runsDir);
       if (res.rateLimited) {
         // handle rate limit
@@ -293,7 +296,6 @@ async function runShift() {
     console.log(`[Shift Heartbeat] ${msg}`);
   }
 
-  // Handle clean stop on SIGINT / STOP file
   let running = true;
   const stopFile = path.join(runsDir, 'STOP');
   
@@ -329,15 +331,12 @@ async function runShift() {
     let nextFinding = ledger.getNextQueued();
 
     if (!nextFinding) {
-      // Queue is empty -> Patrol mode: every 30 minutes run scout again
       console.log('[Shift] Queue is empty. Entering patrol mode (checking every 30 mins)...');
       logger.log('shift', 'Queue empty, entering patrol mode');
       
-      let patrolRuns = 0;
       while (running && !ledger.getNextQueued()) {
-        // Wait 30 minutes, but check STOP file and duration frequently (every 10 seconds)
         const waitMs = 30 * 60 * 1000;
-        const intervalCheck = 10 * 1000;
+        const intervalCheck = 2 * 1000;
         let elapsed = 0;
         while (elapsed < waitMs) {
           if (Date.now() - startTime > shiftDurationMs || fs.existsSync('STOP') || fs.existsSync(stopFile)) {
@@ -350,7 +349,6 @@ async function runShift() {
 
         if (!running) break;
 
-        // Run scout again
         try {
           const fresh = await sonar.listOpenFindings();
           const added = ledger.addFindings(fresh);
@@ -379,12 +377,10 @@ async function runShift() {
     const result = await processFinding(nextFinding, ledger, git, courier, tirion, checker, runsDir);
     if (result.success) {
       prsOpenedCount++;
-      // Go back to normal pause after success
       currentPauseMin = normalPauseMin;
       logger.log('shift', `Finding ${nextFinding.key} completed successfully. Pause reset to normal: ${currentPauseMin} minutes.`);
       console.log(`[Shift] Success! Pause is normal: ${currentPauseMin} minutes.`);
     } else if (result.rateLimited) {
-      // Double the pause before next finding (up to 60 minutes)
       currentPauseMin = Math.min(currentPauseMin * 2, 60);
       logger.log('shift', `Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
       console.log(`[Shift] Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
@@ -394,20 +390,22 @@ async function runShift() {
       currentPauseMin = normalPauseMin;
     }
 
-    // Pause between findings (convert minutes to ms)
+    // Pause between findings (fully awaited, checking STOP file & SHIFT_HOURS every 2 seconds)
     const pauseMs = currentPauseMin * 60 * 1000;
     logger.log('shift', `Pausing for ${currentPauseMin} minutes before next finding.`);
     console.log(`[Shift] Pausing for ${currentPauseMin} minutes...`);
 
-    const pauseInterval = 10 * 1000;
+    const intervalCheck = 2 * 1000;
     let pausedSoFar = 0;
     while (pausedSoFar < pauseMs) {
       if (Date.now() - startTime > shiftDurationMs || fs.existsSync('STOP') || fs.existsSync(stopFile)) {
+        logger.log('shift', 'Shift stopped or time expired during pause.');
+        console.log('[Shift] Shift stopped or time expired during pause.');
         running = false;
         break;
       }
-      await new Promise(r => setTimeout(r, pauseInterval));
-      pausedSoFar += pauseInterval;
+      await new Promise(r => setTimeout(r, intervalCheck));
+      pausedSoFar += intervalCheck;
     }
   }
 
@@ -416,4 +414,9 @@ async function runShift() {
   console.log('=== Night Shift Supervisor Ended Cleanly ===');
 }
 
-runShift();
+// Export processFinding and runShift for testing
+export { processFinding, runShift };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+  runShift();
+}

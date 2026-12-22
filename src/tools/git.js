@@ -85,8 +85,11 @@ export class GitTool {
     if (branchName === 'patrol/main' || branchName === 'patrol/master') {
       throw new Error(`Refusing push to protected branch: ${branchName}`);
     }
-    // Skip updating git config if sandbox blocks it, and push directly
     this._exec(`git push -u origin ${branchName}`);
+  }
+
+  pushBranch(branchName) {
+    return this.push(branchName);
   }
 }
 
