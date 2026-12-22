@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "scout": "node src/scout.js",
-    "fix-one": "node src/fix-one.js"
+    "fix-one": "node src/fix-one.js",
+    "shift": "node src/shift.js"
   },
   "repository": {
     "type": "git",
