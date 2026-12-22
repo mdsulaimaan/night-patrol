@@ -38,7 +38,7 @@ export function loadConfig(env = process.env) {
     RATE_LIMIT_BASE_WAIT_SEC: parseInt(env.RATE_LIMIT_BASE_WAIT_SEC || '60', 10),
     // Maximum number of retries for rate limits before re-queueing
     RATE_LIMIT_MAX_RETRIES: parseInt(env.RATE_LIMIT_MAX_RETRIES || '5', 10),
-    SHIFT_HOURS: parseInt(env.SHIFT_HOURS || '7', 10),
+    SHIFT_HOURS: parseFloat(env.SHIFT_HOURS || '7'),
     PAUSE_BETWEEN_FINDINGS_MIN: parseInt(env.PAUSE_BETWEEN_FINDINGS_MIN || '12', 10),
     MAX_PRS_PER_NIGHT: parseInt(env.MAX_PRS_PER_NIGHT || '15', 10),
     MAX_FILES_PER_FIX: parseInt(env.MAX_FILES_PER_FIX || '3', 10),

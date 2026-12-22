@@ -242,6 +242,13 @@ async function runShift() {
   logger.log('shift', 'shift started');
   console.log('=== Night Shift Supervisor Started ===');
 
+  const shiftHours = config.SHIFT_HOURS;
+  const startTime = Date.now();
+  const shiftDurationMs = shiftHours * 3600 * 1000;
+  const endTime = new Date(startTime + shiftDurationMs);
+  logger.log('shift', `shift will end at ${endTime.toISOString()}`);
+  console.log(`[Shift] shift will end at ${endTime.toISOString()}`);
+
   const git = new GitTool();
   const courier = new Courier();
   const tirion = new TirionRunner();
@@ -278,33 +285,10 @@ async function runShift() {
     console.error(`[Shift Scout Error] ${err.message}`);
   }
 
-  const shiftHours = config.SHIFT_HOURS;
-  const startTime = Date.now();
-  const shiftDurationMs = shiftHours * 3600 * 1000;
   let normalPauseMin = config.PAUSE_BETWEEN_FINDINGS_MIN;
   let currentPauseMin = normalPauseMin;
   let prsOpenedCount = 0;
   const maxPrs = config.MAX_PRS_PER_NIGHT;
-
-  let lastHeartbeatTime = Date.now();
-  const heartbeatIntervalMs = 15 * 60 * 1000; // 15 minutes
-
-  function logHeartbeat() {
-    const summary = ledger.getSummary();
-    const msg = `HEARTBEAT counts: closed=${summary.closed}, skipped=${summary.skipped}, failed=${summary.failed}, waiting=${summary.waiting_for_sonar || summary.testing + summary.fixing}, queued=${summary.queued}, pr_open=${summary.pr_open}`;
-    logger.log('shift', msg);
-    console.log(`[Shift Heartbeat] ${msg}`);
-  }
-
-  let running = true;
-  const stopFile = path.join(runsDir, 'STOP');
-  
-  process.on('SIGINT', () => {
-    console.log('\n[Shift] Caught SIGINT. Saving state and stopping cleanly...');
-    logger.log('shift', 'shift stopped cleanly via SIGINT');
-    ledger.save();
-    process.exit(0);
-  });
 
   while (running) {
     // Check time limit
@@ -315,7 +299,7 @@ async function runShift() {
     }
 
     // Check STOP file
-    if (fs.existsSync('STOP') || fs.existsSync(stopFile)) {
+    if (checkStop()) {
       logger.log('shift', 'STOP file detected. Ending shift cleanly.');
       console.log('[Shift] STOP file detected. Ending shift cleanly.');
       break;
@@ -339,7 +323,7 @@ async function runShift() {
         const intervalCheck = 2 * 1000;
         let elapsed = 0;
         while (elapsed < waitMs) {
-          if (Date.now() - startTime > shiftDurationMs || fs.existsSync('STOP') || fs.existsSync(stopFile)) {
+          if (Date.now() - startTime > shiftDurationMs || checkStop()) {
             running = false;
             break;
           }
@@ -398,7 +382,7 @@ async function runShift() {
     const intervalCheck = 2 * 1000;
     let pausedSoFar = 0;
     while (pausedSoFar < pauseMs) {
-      if (Date.now() - startTime > shiftDurationMs || fs.existsSync('STOP') || fs.existsSync(stopFile)) {
+      if (Date.now() - startTime > shiftDurationMs || checkStop()) {
         logger.log('shift', 'Shift stopped or time expired during pause.');
         console.log('[Shift] Shift stopped or time expired during pause.');
         running = false;

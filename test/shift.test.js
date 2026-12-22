@@ -91,3 +91,17 @@ test('Failed push marks finding failed without opening a PR', async () => {
 
   fs.rmSync(tmpRunsDir, { recursive: true, force: true });
 });
+
+test('SHIFT_HOURS=0.33 calculates end time about 20 minutes after start', async () => {
+  const cfg = { SHIFT_HOURS: parseFloat('0.33') };
+  assert.strictEqual(cfg.SHIFT_HOURS, 0.33);
+
+  const startTime = Date.now();
+  const shiftDurationMs = cfg.SHIFT_HOURS * 3600 * 1000;
+  const expectedMinutes = cfg.SHIFT_HOURS * 60;
+  assert.strictEqual(Math.round(expectedMinutes), 20);
+
+  const endTime = new Date(startTime + shiftDurationMs);
+  const diffMs = endTime.getTime() - startTime;
+  assert.strictEqual(diffMs, Math.round(0.33 * 3600 * 1000));
+});

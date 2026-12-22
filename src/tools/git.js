@@ -14,7 +14,11 @@ export class GitTool {
   }
 
   _exec(cmd) {
-    logger.log('fixer', `Executing git in ${this.repoDir}: ${cmd.replace(this.githubToken, 'REDACTED')}`);
+    let sanitized = cmd;
+    if (this.githubToken) {
+      sanitized = sanitized.replace(new RegExp(this.githubToken, 'g'), 'REDACTED');
+    }
+    logger.log('fixer', `Executing git in ${this.repoDir}: ${sanitized}`);
     return execSync(cmd, { cwd: this.repoDir, encoding: 'utf8' });
   }
 
@@ -85,7 +89,13 @@ export class GitTool {
     if (branchName === 'patrol/main' || branchName === 'patrol/master') {
       throw new Error(`Refusing push to protected branch: ${branchName}`);
     }
-    this._exec(`git push -u origin ${branchName}`);
+
+    if (this.githubToken) {
+      const authHeader = `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${this.githubToken}`).toString('base64')}`;
+      this._exec(`git -c http.extraheader="${authHeader}" push -u origin ${branchName}`);
+    } else {
+      this._exec(`git push -u origin ${branchName}`);
+    }
   }
 
   pushBranch(branchName) {
