@@ -102,6 +102,24 @@ export class GitTool {
     this._exec(`git push -u origin ${branchName}`);
   }
 
+  checkRemoteBranchExists(branchName) {
+    try {
+      const out = this._exec(`git ls-remote --heads origin ${branchName}`).trim();
+      return out.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  deleteRemoteBranch(branchName) {
+    if (!branchName.startsWith('patrol/')) return;
+    try {
+      this._exec(`git push origin --delete ${branchName}`);
+    } catch (e) {
+      logger.log('fixer', `Could not delete remote branch ${branchName}: ${e.message}`);
+    }
+  }
+
   pushBranch(branchName) {
     return this.push(branchName);
   }

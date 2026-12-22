@@ -91,7 +91,8 @@ export class Courier {
 
   async waitForSonar(prNumber, findingKey) {
     logger.log('courier', `Polling SonarQube status for PR #${prNumber} (finding ${findingKey})...`);
-    const maxDurationMs = 25 * 60 * 1000; // 25 minutes
+    const sonarWaitMin = this.cfg.SONAR_WAIT_MIN || 15;
+    const maxDurationMs = sonarWaitMin * 60 * 1000;
     const intervalMs = 60 * 1000; // 60 seconds
     const startTime = Date.now();
 
@@ -136,7 +137,7 @@ export class Courier {
       await new Promise(resolve => setTimeout(resolve, intervalMs));
     }
 
-    logger.log('courier', 'SonarQube status polling timed out after 25 minutes.');
+    logger.log('courier', `SonarQube status polling timed out after ${sonarWaitMin} minutes.`);
     return 'timeout';
   }
 

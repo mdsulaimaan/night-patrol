@@ -173,16 +173,16 @@ test('Smoke test: node src/shift.js exits with 0 and expected log statements', a
   assert.ok(stdout.includes('shift ended cleanly'), 'Should log shift ended cleanly');
 });
 
-test('SHIFT_HOURS=0.33 calculates end time about 20 minutes after start', async () => {
-  const cfg = { SHIFT_HOURS: parseFloat('0.33') };
-  assert.strictEqual(cfg.SHIFT_HOURS, 0.33);
+test('redact() leaves PR URLs containing github unchanged while redacting tokens', async () => {
+  const token = 'ghp_secretTokenForTesting1234567890';
+  process.env.GITHUB_TOKEN = token;
 
-  const startTime = Date.now();
-  const shiftDurationMs = cfg.SHIFT_HOURS * 3600 * 1000;
-  const expectedMinutes = cfg.SHIFT_HOURS * 60;
-  assert.strictEqual(Math.round(expectedMinutes), 20);
+  const sampleUrl = 'https://github.com/mdsulaimaan/vulpy/pull/2';
+  const redactedUrl = redact(sampleUrl);
+  assert.strictEqual(redactedUrl, sampleUrl, 'PR URL containing github should be logged unchanged');
 
-  const endTime = new Date(startTime + shiftDurationMs);
-  const diffMs = endTime.getTime() - startTime;
-  assert.strictEqual(diffMs, Math.round(0.33 * 3600 * 1000));
+  const secretMessage = `Error using token ${token} on url ${sampleUrl}`;
+  const redactedMessage = redact(secretMessage);
+  assert.strictEqual(redactedMessage.includes(token), false, 'Token should be redacted');
+  assert.strictEqual(redactedMessage.includes('https://github.com'), true, 'URL domain should remain intact');
 });

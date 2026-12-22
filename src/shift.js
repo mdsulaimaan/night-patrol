@@ -85,13 +85,40 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
   logger.log('shift', `Starting processing for finding: ${issueKey}`);
   console.log(`[Shift] Processing finding: ${issueKey} (${finding.rule} in ${filePath}:${finding.line})`);
 
+  // 1. Check GitHub for an open PR from patrol/<key> before prepare_branch
+  const branchName = finding.key.startsWith('patrol/') ? finding.key : `patrol/${finding.key}`;
+  try {
+    const owner = config.TARGET_GITHUB_REPO.split('/')[0] || '';
+    const prs = await courier._request('GET', `/pulls?head=${owner}:${branchName}&state=open`);
+    if (prs && prs.length > 0) {
+      const prNum = prs[0].number;
+      logger.log('shift', `Finding ${issueKey} already has open PR #${prNum}`);
+      console.log(`[Shift] Finding ${issueKey} already has open PR #${prNum}. Skipping.`);
+      ledger.updateFinding(issueKey, { status: 'waiting', reason: `already has PR #${prNum}`, prUrl: prs[0].html_url });
+      return { success: false, rateLimited: false, skipped: true };
+    }
+  } catch (e) {
+    logger.log('shift', `Could not check open PRs for ${issueKey}: ${redact(e.message)}`);
+  }
+
+  // If remote branch exists with no open PR, delete the stale remote branch first, then continue (never force-push)
+  try {
+    if (git.checkRemoteBranchExists(branchName)) {
+      logger.log('shift', `Deleting stale remote branch ${branchName} with no open PR`);
+      console.log(`[Shift] Deleting stale remote branch ${branchName}`);
+      git.deleteRemoteBranch(branchName);
+    }
+  } catch (e) {
+    logger.log('shift', `Could not check/delete stale remote branch: ${redact(e.message)}`);
+  }
+
   ledger.updateFinding(issueKey, { status: 'fixing', attempts: (finding.attempts || 0) + 1 });
 
   // Prepare branch
-  let branchName;
+  let preparedBranch;
   try {
-    branchName = git.prepareBranch(issueKey);
-    ledger.updateFinding(issueKey, { branch: branchName });
+    preparedBranch = git.prepareBranch(issueKey);
+    ledger.updateFinding(issueKey, { branch: preparedBranch });
   } catch (err) {
     logger.log('shift', `Failed to prepare branch for ${issueKey}: ${redact(err.message)}`);
     ledger.updateFinding(issueKey, { status: 'failed', reason: `Branch prep failed: ${redact(err.message)}` });
@@ -111,7 +138,6 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
         return { message: { role: 'assistant', content: JSON.stringify({ decision: 'fix', risk: 'low', why: 'App code in bad/ must be fixed.' }) } };
       }
     });
-    // Run triage agent or rule check
     if (filePath.startsWith('.github/') || filePath.startsWith('utils/')) {
       triageResult = { decision: 'skip', risk: 'low', why: `Skipped path ${filePath}` };
     } else {
@@ -214,7 +240,7 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
   // Commit and Push
   try {
     git.commitAll(`Fix SonarQube issue ${issueKey}`);
-    git.push(branchName);
+    git.push(preparedBranch);
   } catch (e) {
     const cleanErr = redact(e.message);
     logger.log('shift', `Push failed for ${issueKey}: ${cleanErr}`);
@@ -238,7 +264,7 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
       // ignore
     }
     const body = `### Finding\n- **Key**: ${issueKey}\n- **Rule**: ${ruleTitle} (${finding.rule})\n- **File**: \`${filePath}:${finding.line}\`\n- **Message**: ${finding.message}\n\n### Tirion's Summary\n${tirionResult.finalText}\n\n### Proving Test\n\`\`\`python\n${testDiff || 'See tests/ directory'}\n\`\`\`\n\nOpened by Night Patrol overnight.`;
-    const pr = await courier.openOrReusePullRequest(branchName, title, body);
+    const pr = await courier.openOrReusePullRequest(preparedBranch, title, body);
     prUrl = pr.html_url;
     prNumber = pr.number;
     ledger.updateFinding(issueKey, { prUrl });
@@ -246,23 +272,26 @@ async function processFinding(finding, ledger, git, courier, tirion, checker, ru
     logger.log('shift', `PR open error for ${issueKey}: ${redact(e.message)}`);
   }
 
-  // Wait for SonarQube
+  // Wait for SonarQube (with SONAR_WAIT_MIN timeout handling)
   ledger.updateFinding(issueKey, { status: 'waiting_for_sonar' });
   try {
     const owner = config.TARGET_GITHUB_REPO.split('/')[0] || '';
-    const prs = await courier._request('GET', `/pulls?head=${owner}:${branchName}&state=open`);
+    const prs = await courier._request('GET', `/pulls?head=${owner}:${preparedBranch}&state=open`);
     if (prs && prs.length > 0) {
       prNumber = prs[0].number;
     }
     const sonarRes = await courier.waitForSonar(prNumber, issueKey);
     if (sonarRes === 'closed' || sonarRes === 'passed') {
       ledger.updateFinding(issueKey, { status: 'closed', reason: 'Verified and passed SonarQube' });
+    } else if (sonarRes === 'timeout') {
+      logger.log('shift', `SonarQube polling timed out for ${issueKey}. Marking as PR open, Sonar result pending.`);
+      ledger.updateFinding(issueKey, { status: 'pr_open', reason: 'PR open, Sonar result pending' });
     } else {
       ledger.updateFinding(issueKey, { status: 'closed', reason: `SonarQube result: ${sonarRes}` });
     }
   } catch (e) {
     logger.log('shift', `SonarQube check wait warning for ${issueKey}: ${redact(e.message)}`);
-    ledger.updateFinding(issueKey, { status: 'closed', reason: 'Completed with Sonar check warning' });
+    ledger.updateFinding(issueKey, { status: 'pr_open', reason: 'PR open, Sonar result pending' });
   }
 
   return { success: true, rateLimited: false };
@@ -347,7 +376,7 @@ async function runShift() {
   // 1. Check for saved checkpoints of unfinished findings and resume first
   for (const finding of ledger.findings) {
     if (!running) break;
-    if (['closed', 'skipped', 'failed'].includes(finding.status)) continue;
+    if (['closed', 'skipped', 'failed', 'waiting'].includes(finding.status)) continue;
     const saved = readSavedCheckpoint(runsDir, finding.key);
     if (saved && saved.checkpoint) {
       const stepNum = saved.checkpoint.superstep || saved.checkpoint.phase || 'N';
@@ -467,8 +496,8 @@ async function runShift() {
       logger.log('shift', `Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
       console.log(`[Shift] Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
     } else {
-      logger.log('shift', `Finding ${nextFinding.key} failed or was skipped. Moving to next finding.`);
-      console.log(`[Shift] Finding failed or skipped. Moving on.`);
+      logger.log('shift', `Finding ${nextFinding.key} failed, skipped, or waiting. Moving to next finding.`);
+      console.log(`[Shift] Finding skipped/waiting/failed. Moving on.`);
       currentPauseMin = normalPauseMin;
     }
 

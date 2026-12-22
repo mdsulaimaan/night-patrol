@@ -1,7 +1,7 @@
 /**
  * Logging utility for Night Patrol.
  * Writes human-readable lines to runs/<date>/night-shift.log and JSON lines to runs/<date>/events.jsonl.
- * Masks secrets and tokens.
+ * Masks secrets and tokens without corrupting URLs containing words like 'github'.
  */
 
 import fs from 'fs';
@@ -17,17 +17,11 @@ export function redact(text) {
   let str = String(text);
   const token = process.env.GITHUB_TOKEN || config.GITHUB_TOKEN;
   if (token && token.length > 4) {
+    // Escape special regex chars
     const escaped = token.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
     str = str.replace(new RegExp(escaped, 'g'), '[REDACTED]');
-    
-    // Also redact any part of token longer than 4 chars if split by non-alphanumeric or underscore
-    const parts = token.split(/[^a-zA-Z0-9]/);
-    for (const p of parts) {
-      if (p.length > 4) {
-        str = str.replace(new RegExp(p.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'g'), '[REDACTED]');
-      }
-    }
 
+    // Also redact base64 form of token or x-access-token:token
     const b64 = Buffer.from(token).toString('base64');
     if (b64.length > 4) {
       str = str.replace(new RegExp(b64, 'g'), '[REDACTED]');
@@ -36,21 +30,9 @@ export function redact(text) {
     if (b64Auth.length > 4) {
       str = str.replace(new RegExp(b64Auth, 'g'), '[REDACTED]');
     }
-    for (let len = Math.min(b64.length, 12); len >= 6; len--) {
-      for (let i = 0; i <= b64.length - len; i++) {
-        const sub = b64.substr(i, len);
-        str = str.replace(new RegExp(sub, 'g'), '[REDACTED]');
-      }
-    }
-    for (let len = Math.min(b64Auth.length, 12); len >= 6; len--) {
-      for (let i = 0; i <= b64Auth.length - len; i++) {
-        const sub = b64Auth.substr(i, len);
-        str = str.replace(new RegExp(sub, 'g'), '[REDACTED]');
-      }
-    }
   }
 
-  // Redact known token prefixes: github_pat_, ghp_, AIza, squ_
+  // Redact actual token values and their base64 forms and strings that start with github_pat_, ghp_, AIza or squ_
   str = str.replace(/github_pat_[a-zA-Z0-9_]{20,}/g, '[REDACTED]');
   str = str.replace(/ghp_[a-zA-Z0-9]{36}/g, '[REDACTED]');
   str = str.replace(/AIza[0-9A-Za-z-_]{35}/g, '[REDACTED]');
