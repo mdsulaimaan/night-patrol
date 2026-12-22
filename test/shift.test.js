@@ -92,6 +92,28 @@ test('Failed push marks finding failed without opening a PR', async () => {
   fs.rmSync(tmpRunsDir, { recursive: true, force: true });
 });
 
+test('Smoke test: node src/shift.js exits with 0 and expected log statements', async () => {
+  const { spawn } = await import('child_process');
+  const env = {
+    ...process.env,
+    SHIFT_HOURS: '0.0001',
+    PAUSE_BETWEEN_FINDINGS_MIN: '0.0001',
+    DRY_RUN: 'true',
+  };
+
+  const child = spawn(process.execPath, ['src/shift.js'], { env });
+  let stdout = '';
+  child.stdout.on('data', d => stdout += d.toString());
+  child.stderr.on('data', d => stdout += d.toString());
+
+  const code = await new Promise(resolve => child.on('exit', resolve));
+
+  assert.strictEqual(code, 0);
+  assert.ok(stdout.includes('shift started'), 'Should log shift started');
+  assert.ok(stdout.includes('shift will end at'), 'Should log shift will end at');
+  assert.ok(stdout.includes('shift ended cleanly'), 'Should log shift ended cleanly');
+});
+
 test('SHIFT_HOURS=0.33 calculates end time about 20 minutes after start', async () => {
   const cfg = { SHIFT_HOURS: parseFloat('0.33') };
   assert.strictEqual(cfg.SHIFT_HOURS, 0.33);

@@ -249,6 +249,23 @@ async function runShift() {
   logger.log('shift', `shift will end at ${endTime.toISOString()}`);
   console.log(`[Shift] shift will end at ${endTime.toISOString()}`);
 
+  let running = true;
+  const stopFiles = [path.join('runs', 'STOP'), path.join(runsDir, 'STOP'), 'STOP'];
+  function checkStop() {
+    for (const sf of stopFiles) {
+      if (fs.existsSync(sf)) return true;
+    }
+    return false;
+  }
+
+  process.on('SIGINT', () => {
+    console.log('\n[Shift] Caught SIGINT. Saving state and stopping cleanly...');
+    logger.log('shift', 'shift stopped cleanly via SIGINT');
+    running = false;
+    ledger.save();
+    process.exit(0);
+  });
+
   const git = new GitTool();
   const courier = new Courier();
   const tirion = new TirionRunner();
@@ -259,6 +276,7 @@ async function runShift() {
 
   // 1. Check for saved checkpoints of unfinished findings and resume first
   for (const finding of ledger.findings) {
+    if (!running) break;
     if (['closed', 'skipped', 'failed'].includes(finding.status)) continue;
     const saved = readSavedCheckpoint(runsDir, finding.key);
     if (saved && saved.checkpoint) {
@@ -289,6 +307,16 @@ async function runShift() {
   let currentPauseMin = normalPauseMin;
   let prsOpenedCount = 0;
   const maxPrs = config.MAX_PRS_PER_NIGHT;
+
+  let lastHeartbeatTime = Date.now();
+  const heartbeatIntervalMs = 15 * 60 * 1000; // 15 minutes
+
+  function logHeartbeat() {
+    const summary = ledger.getSummary();
+    const msg = `HEARTBEAT counts: closed=${summary.closed}, skipped=${summary.skipped}, failed=${summary.failed}, waiting=${summary.waiting_for_sonar || summary.testing + summary.fixing}, queued=${summary.queued}, pr_open=${summary.pr_open}`;
+    logger.log('shift', msg);
+    console.log(`[Shift Heartbeat] ${msg}`);
+  }
 
   while (running) {
     // Check time limit
@@ -398,7 +426,6 @@ async function runShift() {
   console.log('=== Night Shift Supervisor Ended Cleanly ===');
 }
 
-// Export processFinding and runShift for testing
 export { processFinding, runShift };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
