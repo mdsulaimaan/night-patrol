@@ -57,7 +57,7 @@ async function generateReport(dateStr = new Date().toISOString().slice(0, 10)) {
   if (events.length >= 2) {
     const start = new Date(events[0].timestamp).getTime();
     const end = new Date(events[events.length - 1].timestamp).getTime();
-    hoursOnShift = Math.max(0.1, parseFloat(((end - start) / (3600 * 1000)).toFixed(2)));
+    hoursOnShift = Math.max(0.1, Number.parseFloat(((end - start) / (3600 * 1000)).toFixed(2)));
   }
 
   // 1. "Overnight in one line" generated via Omega model on PATROL_MODEL or fallback template
