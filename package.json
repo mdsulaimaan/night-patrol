@@ -7,7 +7,8 @@
     "test": "node --test",
     "scout": "node src/scout.js",
     "fix-one": "node src/fix-one.js",
-    "shift": "node src/shift.js"
+    "shift": "node src/shift.js",
+    "report": "node src/reporter.js"
   },
   "repository": {
     "type": "git",

@@ -14,7 +14,7 @@ import config from './config.js';
 import logger, { redact } from './log.js';
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { generateReport } from './reporter.js';
 import { OmegaRuntime, ToolRegistry, ProviderRegistry, agentStep, toolStep, inputStep, outputStep, defineWorkflow, AgentWorkflowRunner } from '@future-agi/omega-core';
 
 function readSavedCheckpoint(runsDir, key) {
@@ -358,10 +358,11 @@ async function runShift() {
   }
 
   process.on('SIGINT', () => {
-    console.log('\n[Shift] Caught SIGINT. Saving state and stopping cleanly...');
+    console.log('\n[Shift] Caught SIGINT. Saving state, generating report, and stopping cleanly...');
     logger.log('shift', 'shift stopped cleanly via SIGINT');
     running = false;
     ledger.save();
+    generateReport(ledger.dateStr).catch(() => {});
     process.exit(0);
   });
 
@@ -523,6 +524,11 @@ async function runShift() {
   logHeartbeat();
   logger.log('shift', 'shift ended cleanly');
   console.log('=== Night Shift Supervisor Ended Cleanly ===');
+  try {
+    await generateReport(ledger.dateStr);
+  } catch (e) {
+    logger.log('shift', `Failed to generate morning report: ${redact(e.message)}`);
+  }
 }
 
 export { processFinding, runShift };
