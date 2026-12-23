@@ -15,7 +15,7 @@ async function runDemo() {
   if (!saved || !saved.checkpoint) {
     console.log('no checkpoint, starting from the first step');
   } else {
-    const finishedSteps = saved.checkpoint.phase || saved.checkpoint.superstep || 'unknown';
+    const finishedSteps = saved.checkpoint.completedNodeIds ? saved.checkpoint.completedNodeIds.join(', ') : 'unknown';
     console.log(`checkpoint found, finished before the crash: ${finishedSteps}`);
   }
 
@@ -37,7 +37,7 @@ async function runDemo() {
         console.log('step: tirion_fix');
         const pid = process.pid;
         console.log(`kill -9 ${pid}`);
-        console.log('Waiting 15 seconds before simulated crash/exit...');
+        console.log('waiting 15 seconds, kill me now');
         await new Promise(r => setTimeout(r, 15000));
         return { fixed: true };
       }

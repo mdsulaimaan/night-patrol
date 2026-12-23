@@ -31,8 +31,7 @@ graph TD
 ---
 
 ## Quality & Safety Verification
-- **The Omega workflow in src/workflow.js saves a checkpoint after each step. npm run crash-demo shows it: kill it during the Tirion step, run it again, and it continues from there. The demo uses stand-in steps, and the overnight shift does not use this workflow yet.**
-- **Omega Checkpoints & Crash-Safety**: Every progress milestone and workflow state is persistently checkpointed to disk using atomic writes (temporary file + rename). If the process crashes or is killed (the "pull-the-plug" test), the supervisor resumes exactly from the last checkpoint step without re-running completed preparation or triage steps.
+- The Omega workflow in src/workflow.js saves a checkpoint after each step. npm run crash-demo shows it: kill it during the Tirion step, run it again, and it continues from there. The demo uses stand-in steps, and the overnight shift does not use this workflow yet.
 
 ---
 
