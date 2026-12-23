@@ -11,7 +11,7 @@ import Courier from './tools/github.js';
 import logger from './log.js';
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import config from './config.js';
 
 async function runFixOne() {

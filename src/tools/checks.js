@@ -2,7 +2,7 @@
  * Guard rail checks and pytest verification for Night Patrol fixes.
  */
 
-import { execSync } from 'child_process';
+import { execSync, execFileSync } from 'child_process';
 import path from 'path';
 import config from '../config.js';
 import logger from '../log.js';

@@ -204,32 +204,50 @@ test('TirionRunner returns retry_later on RESOURCE_EXHAUSTED / quota / 429 error
   assert.strictEqual(determineTirionOutcome({ exitCode: 1, stdout: 'SyntaxError: unexpected token' }), 'failed');
 });
 
-test('prepareBranch stashes leftover files using a temporary git repo', async () => {
-  const tmpRepoDir = path.join(process.cwd(), 'runs', 'test-git-stash-' + Date.now());
+test('Checker runChecks verifies pytest and guard rails correctly in temporary repo', async () => {
+  const tmpRepoDir = path.join(process.cwd(), 'runs', 'test-checker-' + Date.now());
   fs.mkdirSync(tmpRepoDir, { recursive: true });
 
-  const { execSync } = await import('child_process');
-  execSync('git init', { cwd: tmpRepoDir });
-  execSync('git config user.name "Test User"', { cwd: tmpRepoDir });
-  execSync('git config user.email "test@example.com"', { cwd: tmpRepoDir });
+  const { execSync: cpExec } = await import('child_process');
+  cpExec('git init', { cwd: tmpRepoDir });
+  cpExec('git config user.name "Test User"', { cwd: tmpRepoDir });
+  cpExec('git config user.email "test@example.com"', { cwd: tmpRepoDir });
   fs.writeFileSync(path.join(tmpRepoDir, 'initial.txt'), 'hello', 'utf8');
-  execSync('git add initial.txt && git commit -m "initial"', { cwd: tmpRepoDir });
+  cpExec('git add initial.txt && git commit -m "initial"', { cwd: tmpRepoDir });
 
-  // Create an untracked file and modified file
-  fs.writeFileSync(path.join(tmpRepoDir, 'untracked.txt'), 'untracked data', 'utf8');
-  fs.writeFileSync(path.join(tmpRepoDir, 'initial.txt'), 'modified', 'utf8');
+  // Create an origin/master branch ref
+  cpExec('git checkout -b master', { cwd: tmpRepoDir });
+  cpExec('git update-ref refs/remotes/origin/master master', { cwd: tmpRepoDir });
 
-  const GitTool = (await import('../src/tools/git.js')).default;
-  const git = new GitTool({ TARGET_REPO_DIR: tmpRepoDir, TARGET_GITHUB_REPO: 'test/repo', GITHUB_TOKEN: '' });
-  
-  const branch = git.prepareBranch('patrol/test-finding');
-  assert.strictEqual(branch, 'patrol/test-finding');
+  // Create fake .venv/bin/pytest that exits 0
+  const venvBin = path.join(tmpRepoDir, '.venv', 'bin');
+  fs.mkdirSync(venvBin, { recursive: true });
+  const pytestPath = path.join(venvBin, 'pytest');
+  fs.writeFileSync(pytestPath, '#!/bin/sh\nexit 0\n', 'utf8');
+  fs.chmodSync(pytestPath, '755');
 
-  // Verify working tree is clean (changes were stashed successfully)
-  const status = execSync('git status --porcelain', { cwd: tmpRepoDir, encoding: 'utf8' }).trim();
-  assert.strictEqual(status, '');
+  const Checker = (await import('../src/tools/checks.js')).default;
+  const checker = new Checker({ TARGET_REPO_DIR: tmpRepoDir, MAX_FILES_PER_FIX: 5, MAX_LINES_PER_FIX: 50 });
+
+  // Small change (modify initial.txt)
+  fs.writeFileSync(path.join(tmpRepoDir, 'initial.txt'), 'hello modified', 'utf8');
+  cpExec('git add initial.txt', { cwd: tmpRepoDir });
+
+  const res1 = checker.runChecks({ targetDir: tmpRepoDir });
+  assert.strictEqual(res1.passed, true, 'Small change should pass guard rails and pytest');
+
+  // Modify tests/test_smoke.py
+  const testsDir = path.join(tmpRepoDir, 'tests');
+  fs.mkdirSync(testsDir, { recursive: true });
+  fs.writeFileSync(path.join(testsDir, 'test_smoke.py'), 'def test_smoke(): pass\n', 'utf8');
+  cpExec('git add tests/test_smoke.py', { cwd: tmpRepoDir });
+
+  const res2 = checker.runChecks({ targetDir: tmpRepoDir });
+  assert.strictEqual(res2.passed, false, 'Modifying tests/test_smoke.py should fail guard rails');
+  assert.ok(res2.reason.includes('Smoke tests'), 'Reason should mention smoke tests');
 
   fs.rmSync(tmpRepoDir, { recursive: true, force: true });
 });
+
 
 
