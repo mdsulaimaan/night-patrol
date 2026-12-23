@@ -143,7 +143,7 @@ async function runFixOne() {
     const title = `Night Patrol: ${ruleTitle} in ${finding.file}`;
     let testDiff = '';
     try {
-      testDiff = execSync('git diff origin/master -- tests/', { cwd: config.TARGET_REPO_DIR, encoding: 'utf8' });
+      testDiff = execFileSync('/usr/bin/git', ['diff', 'origin/master', '--', 'tests/'], { cwd: config.TARGET_REPO_DIR, encoding: 'utf8' });
     } catch (e) {
       // ignore diff error if no origin/master
     }

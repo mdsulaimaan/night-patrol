@@ -525,7 +525,7 @@ async function runShift() {
   logger.log('shift', 'shift ended cleanly');
   console.log('=== Night Shift Supervisor Ended Cleanly ===');
   try {
-  void generateReport(ledger.dateStr);
+    await generateReport(ledger.dateStr);
   } catch (e) {
     logger.log('shift', `Failed to generate morning report: ${redact(e.message)}`);
   }

@@ -29,9 +29,9 @@ export class Checker {
     logger.log('checker', 'Checking guard rails...');
     try {
       // 1. Check max files and changed lines
-      const diffStat = execSync('git diff --stat origin/master', { cwd: targetDir, encoding: 'utf8' });
+      const diffStat = execFileSync('/usr/bin/git', ['diff', '--stat', 'origin/master'], { cwd: targetDir, encoding: 'utf8' });
       // Example stat line: " bad/libuser.py | 2 +-" or " 2 files changed, 2 insertions(+), 2 deletions(-)"
-      const filesChangedOutput = execSync('git diff --name-only origin/master', { cwd: targetDir, encoding: 'utf8' }).trim();
+      const filesChangedOutput = execFileSync('/usr/bin/git', ['diff', '--name-only', 'origin/master'], { cwd: targetDir, encoding: 'utf8' }).trim();
       const files = filesChangedOutput ? filesChangedOutput.split('\n').filter(Boolean) : [];
 
       // Exclude new test files if desired, or check total changed files excluding tests
@@ -41,7 +41,7 @@ export class Checker {
       }
 
       // Check total changed lines (insertions + deletions)
-      const numStat = execSync('git diff --numstat origin/master', { cwd: targetDir, encoding: 'utf8' }).trim();
+      const numStat = execFileSync('/usr/bin/git', ['diff', '--numstat', 'origin/master'], { cwd: targetDir, encoding: 'utf8' }).trim();
       let totalLinesChanged = 0;
       if (numStat) {
         for (const line of numStat.split('\n')) {
@@ -57,7 +57,7 @@ export class Checker {
       }
 
       // 2. No change to smoke tests (tests/test_smoke.py)
-      const smokeDiff = execSync('git diff origin/master -- tests/test_smoke.py', { cwd: targetDir, encoding: 'utf8' }).trim();
+      const smokeDiff = execFileSync('/usr/bin/git', ['diff', 'origin/master', '--', 'tests/test_smoke.py'], { cwd: targetDir, encoding: 'utf8' }).trim();
       if (smokeDiff) {
         return { passed: false, reason: 'Smoke tests (tests/test_smoke.py) were modified.' };
       }
