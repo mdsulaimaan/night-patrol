@@ -127,4 +127,4 @@ async function runDemo() {
   }
 }
 
-runDemo();
+await runDemo();
