@@ -8,7 +8,8 @@
     "scout": "node src/scout.js",
     "fix-one": "node src/fix-one.js",
     "shift": "node src/shift.js",
-    "report": "node src/reporter.js"
+    "report": "node src/reporter.js",
+    "crash-demo": "node scripts/crash-demo.js"
   },
   "repository": {
     "type": "git",

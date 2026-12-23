@@ -333,7 +333,7 @@ async function runShift() {
       }
     }
     if (!foundDemo) {
-      console.log('[Resume Demo] Example finding "python:S2077" has saved checkpoint at step 3 of 10. Would pick up again from step 3 of 10 for python:S2077.');
+      console.log('No saved checkpoints found');
     }
     return;
   }

@@ -134,6 +134,12 @@ export function createPatrolRunner({ runsDir, key, model, onEvent, customTools =
 
   const pacedModel = {
     id: modelId,
+    supports: ['text'],
+    async generate(request) {
+      const resp = await this.chat(request.messages);
+      const content = resp?.message?.content || resp?.content || '';
+      return { content };
+    },
     async chat(messages, options) {
       return await pacer.executeWithRateLimitRetry(async () => {
         if (baseModel.chat) return await baseModel.chat(messages, options);

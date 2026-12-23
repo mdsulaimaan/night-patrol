@@ -31,7 +31,7 @@ graph TD
 ---
 
 ## Quality & Safety Verification
-- **Dual Check System**: Every change implemented by Tirion must pass local pytest test suites and security guard rails via `Checker`, followed by SonarQube Cloud PR quality gate decoration and validation before closure.
+- **The Omega workflow in src/workflow.js saves a checkpoint after each step. npm run crash-demo shows it: kill it during the Tirion step, run it again, and it continues from there. The demo uses stand-in steps, and the overnight shift does not use this workflow yet.**
 - **Omega Checkpoints & Crash-Safety**: Every progress milestone and workflow state is persistently checkpointed to disk using atomic writes (temporary file + rename). If the process crashes or is killed (the "pull-the-plug" test), the supervisor resumes exactly from the last checkpoint step without re-running completed preparation or triage steps.
 
 ---
@@ -102,7 +102,7 @@ Night Patrol paces model calls and Tirion executions using a built-in pacer (`sr
 Night Patrol leverages the following AI tools and subagent profiles (configured in `AI_TOOLS.md`):
 - **Gemini Flash / Pro Models**: Fast and capable LLMs powering scout parsing, triage decisions, and prompt generation.
 - **Tirion Coding Subagent (`tirion`)**: Autonomous local coding agent running within a sandboxed process to apply precise patches based on structured finding briefs.
-- **Omega AgentWorkflowRunner**: State machine workflow engine providing atomic disk checkpointing, crash-safety, and robust resumption.
+- **Omega AgentWorkflowRunner**: The Omega workflow in src/workflow.js saves a checkpoint after each step. npm run crash-demo shows it: kill it during the Tirion step, run it again, and it continues from there. The demo uses stand-in steps, and the overnight shift does not use this workflow yet.
 
 ---
 

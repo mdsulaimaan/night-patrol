@@ -64,7 +64,8 @@ import { tool } from '@future-agi/omega-core';
         console.log('STEP:tirion_fix');
         if (runPhase === '1') {
           console.log('CRASH_TRIGGER');
-          process.exit(99);
+          // Wait so the test process can detect STEP:tirion_fix and kill with SIGKILL
+          await new Promise(r => setTimeout(r, 5000));
         }
         return { fixed: true };
       }
@@ -129,11 +130,19 @@ import { tool } from '@future-agi/omega-core';
 
   fs.writeFileSync(helperScript, scriptContent, 'utf8');
 
-  // Run Phase 1, expect crash
+  // Run Phase 1, wait for STEP:tirion_fix and kill with SIGKILL
   const child1 = spawn(process.execPath, [helperScript], { env: { ...process.env, RUN_PHASE: '1' } });
   let stdout1 = '';
-  child1.stdout.on('data', d => stdout1 += d.toString());
-  await new Promise(resolve => child1.on('exit', resolve));
+  await new Promise((resolve) => {
+    child1.stdout.on('data', d => {
+      const chunk = d.toString();
+      stdout1 += chunk;
+      if (stdout1.includes('STEP:tirion_fix')) {
+        child1.kill('SIGKILL');
+      }
+    });
+    child1.on('exit', resolve);
+  });
 
   // Run Phase 2 (Resume)
   const child2 = spawn(process.execPath, [helperScript], { env: { ...process.env, RUN_PHASE: '2' } });
@@ -141,8 +150,11 @@ import { tool } from '@future-agi/omega-core';
   child2.stdout.on('data', d => stdout2 += d.toString());
   await new Promise(resolve => child2.on('exit', resolve));
 
-  assert.ok(!stdout2.includes('STEP:prepare_branch'));
-  assert.ok(stdout2.includes('Resuming from checkpoint: true'));
+  assert.ok(stdout1.includes('STEP:triage'), 'Run 1 should print STEP:triage');
+  assert.ok(stdout1.includes('STEP:tirion_fix'), 'Run 1 should print STEP:tirion_fix');
+  assert.ok(!stdout2.includes('STEP:prepare_branch'), 'Run 2 should not print STEP:prepare_branch');
+  assert.ok(!stdout2.includes('STEP:triage'), 'Run 2 should not print STEP:triage');
+  assert.ok(stdout2.includes('Resume status: succeeded'), 'Run 2 should print Resume status: succeeded');
 
   fs.rmSync(tmpRunsDir, { recursive: true, force: true });
 });
