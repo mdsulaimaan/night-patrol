@@ -8,6 +8,16 @@ import { execSync } from 'child_process';
 import config from '../config.js';
 import logger from '../log.js';
 
+export function determineTirionOutcome({ exitCode, stdout, stderr, parsed }) {
+  const outputText = `${stdout || ''}\n${stderr || ''}`;
+  const isQuotaError = exitCode !== 0 && (
+    /RESOURCE_EXHAUSTED|quota|429/i.test(outputText) ||
+    (parsed && parsed.error && /RESOURCE_EXHAUSTED|quota|429/i.test(parsed.error))
+  );
+
+  return (exitCode === 75 || isQuotaError) ? 'retry_later' : (exitCode === 0 ? 'succeeded' : 'failed');
+}
+
 export class TirionRunner {
   constructor(cfg = config) {
     this.cfg = cfg;
@@ -110,7 +120,12 @@ export class TirionRunner {
       logger.log('fixer', `Could not parse structured JSON from Tirion stdout: ${e.message}`);
     }
 
-    const outcome = result.exitCode === 75 ? 'retry_later' : (result.exitCode === 0 ? 'succeeded' : 'failed');
+    const outcome = determineTirionOutcome({
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      parsed: parsedResult,
+    });
 
     return {
       exitCode: result.exitCode,

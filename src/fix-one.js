@@ -161,4 +161,7 @@ async function runFixOne() {
   }
 }
 
-runFixOne();
+runFixOne().catch(err => {
+  console.error(`[FixOne Fatal Error] ${err.message}`);
+  process.exit(1);
+});

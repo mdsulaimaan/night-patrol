@@ -37,6 +37,17 @@ export class GitTool {
       throw new Error(`Refusing branch name that does not start with patrol/: ${branchName}`);
     }
 
+    // Ensure working tree is clean by stashing any leftover changes including untracked files, without touching .venv or deleting anything
+    try {
+      const status = this._exec('git status --porcelain').trim();
+      if (status) {
+        logger.log('fixer', 'Stashing leftover uncommitted changes and untracked files before preparing branch...');
+        this._exec('git stash push -u -m "night-patrol-auto-stash"');
+      }
+    } catch (e) {
+      logger.log('fixer', `Could not stash leftover changes: ${e.message}`);
+    }
+
     let defaultBranch = 'master';
     try {
       const headRef = this._exec('git symbolic-ref refs/remotes/origin/HEAD').trim();

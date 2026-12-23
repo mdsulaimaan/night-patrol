@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Patrol morning report</title>
+<meta name="claude:search" content="Night Patrol's morning report, drawn as a city at night. Every security finding is a building, and a patrol drone visits each one at the time the crew handled it. Scrub or replay the shift, then scroll from night into morning for pull requests to review, failures, skipped findings and the full list. An on-call shift handover dashboard.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@700;900&display=swap">
+<style>
+:root{
+  --night:#04100f;--petrol:#082327;--line:#1d474e;--fog:#a9c6c6;--moon:#ecfaf4;
+  --sodium:#ffb02e;--red:#ff5140;--steel:#79b4d0;--mint:#c9ffe6;--idle:#5f858b;
+  --ink:#071a1c;--brick:#a92216;--dawn:#c6dfe4;--day:#f4f8f5;
+  --big:"Big Shoulders Display","Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:Barlow,"Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(18px,4vw,60px);
+}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--day);color:var(--moon);font:17px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.band{padding:clamp(56px,8vw,112px) var(--gut)}
+.in{max-width:1320px;margin:0 auto}
+h2{font:900 clamp(44px,7.4vw,104px)/.88 var(--big);letter-spacing:-.005em;text-wrap:balance}
+.lead{max-width:56ch;margin-top:18px;font-size:clamp(17px,1.5vw,20px)}
+.file{font-weight:500;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums lining-nums}
+
+/* hero */
+.hero{background:var(--night);position:relative}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:20px var(--gut) 0;position:relative;z-index:2}
+.top b{font:900 26px/1 var(--big)}
+.top span{color:var(--fog)}
+.stage{position:relative;margin-top:-46px;height:clamp(600px,calc(100vh - 176px),980px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.say{position:absolute;z-index:2;left:var(--gut);top:92px;width:min(43vw,620px);pointer-events:none}
+.say h1{font:900 clamp(56px,6.1vw,112px)/.84 var(--big);letter-spacing:-.01em;text-wrap:balance}
+.note{position:absolute;z-index:2;left:50%;bottom:16px;width:min(28vw,440px);pointer-events:none;font-size:clamp(16px,1.3vw,20px);line-height:1.38}
+.note p+p{margin-top:8px;color:var(--fog)}
+.tally{position:absolute;z-index:2;right:var(--gut);bottom:14px;display:grid;gap:2px;justify-items:end;pointer-events:none}
+.tally li{display:flex;align-items:center;gap:10px;color:var(--fog);font-size:16px}
+.tally b{font:900 40px/1 var(--big);color:var(--c);min-width:1.1em;text-align:right;order:2}
+.tip{position:absolute;z-index:3;width:270px;padding:12px 14px;background:var(--moon);color:var(--ink);font-size:15px;line-height:1.35;pointer-events:none;border-radius:3px}
+.tip b{display:block;font-weight:600}
+.tip i{font-style:normal;display:flex;gap:7px;align-items:center;margin-top:7px;font-weight:500}
+.sw{flex:none;width:12px;height:12px;background:var(--c);display:inline-block}
+.sw.o{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+
+/* time strip */
+.time{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 22px;align-items:center;padding:14px var(--gut) 22px;background:var(--petrol)}
+.play{width:56px;height:56px;border:0;border-radius:50%;background:var(--sodium);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.play:hover{background:var(--moon)}
+.play svg{width:22px;height:22px;fill:currentColor}
+.clock{font:900 58px/1 var(--big);min-width:2.5em}
+.track{position:relative;height:78px}
+.track svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track svg text{font:500 13px var(--body);fill:var(--fog)}
+.track input{position:absolute;inset:0;width:100%;height:58px;margin:0;opacity:0;cursor:ew-resize}
+.track input:focus-visible + .ring{outline:3px solid var(--moon);outline-offset:4px}
+.ring{position:absolute;inset:0;pointer-events:none}
+.now{grid-column:1/-1;color:var(--fog);min-height:1.5em;margin-top:4px}
+.now b{color:var(--moon);font-weight:600}
+
+/* flow */
+.flow{background:var(--petrol);border-top:1px solid var(--line)}
+.river{position:relative;margin-top:44px}
+.river svg{display:block;width:100%}
+.river div{position:absolute;line-height:1.25;font-size:15px;color:var(--fog)}
+.river .st b{display:block;font:900 30px/1 var(--big);color:var(--moon);margin-bottom:3px}
+.river .sp b{display:block;font:900 46px/.95 var(--big);color:var(--c)}
+.bars{display:none;margin-top:32px}
+.bars li{padding:12px 0}
+.bars b{font:900 32px/1 var(--big);color:var(--c);margin-right:8px}
+.bars u{display:block;height:14px;background:var(--c);text-decoration:none;margin-top:6px}
+
+/* pull requests */
+.prs{background:var(--sodium);color:var(--ink)}
+.pr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:0 clamp(20px,4vw,64px);align-items:center;border-top:4px solid var(--ink);padding:26px 0}
+.pr:first-child{margin-top:48px}
+.pr .no{font:900 clamp(130px,21vw,310px)/.74 var(--big);letter-spacing:-.03em;padding:.04em 0}
+.pr h3{font:700 clamp(28px,3.4vw,46px)/1.02 var(--big);margin-bottom:12px;overflow-wrap:anywhere}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;margin-top:20px;background:var(--ink);color:var(--sodium);font-weight:600;font-size:18px;text-decoration:none}
+.go:hover{background:var(--moon);color:var(--ink)}
+
+/* failures */
+.wrong{background:var(--brick);color:#fff3ec}
+.fail{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:0 clamp(20px,4vw,64px);align-items:center;margin-top:72px}
+.fail .n{font:900 clamp(150px,25vw,370px)/.74 var(--big);letter-spacing:-.03em}
+.fail h3{font:700 clamp(30px,3.8vw,52px)/1 var(--big);margin-bottom:12px}
+.fail code{font:500 15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:rgba(0,0,0,.26);padding:3px 8px}
+.fail p{margin-top:14px;max-width:58ch}
+.fail p b{display:block;font-weight:600}
+
+/* morning */
+.alone{background:var(--dawn);color:var(--ink)}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px clamp(24px,4vw,60px);margin-top:44px}
+.groups .n{font:900 120px/.8 var(--big)}
+.groups h3{font:600 20px/1.25 var(--body);margin:16px 0 6px}
+.groups li li{padding:7px 0;border-top:1px solid rgba(7,26,28,.28);font-weight:500;overflow-wrap:anywhere}
+.groups p{margin-bottom:12px}
+.day{background:var(--day);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:32px 0 14px}
+.chips button{font:500 16px var(--body);min-height:44px;padding:0 16px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--day)}
+.list{max-height:620px;overflow:auto;border-block:4px solid var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{position:sticky;top:0;background:var(--day);text-align:left;font-weight:600;padding:12px 14px 10px 0;box-shadow:0 1px var(--ink)}
+td{padding:11px 14px 11px 0;border-bottom:1px solid #cbd8d5;vertical-align:top;overflow-wrap:anywhere}
+td:first-child{white-space:nowrap}
+.out{display:flex;gap:9px;align-items:baseline}
+.day .sw{outline:1px solid var(--ink)}
+.end{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px clamp(28px,6vw,96px);margin-top:clamp(56px,7vw,96px)}
+.end h2{font-size:clamp(38px,4.6vw,64px);margin-bottom:22px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 32px}
+.rules b{display:block;font-weight:600}
+.nums div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #cbd8d5;padding:8px 0}
+.nums dd{font:900 34px/1 var(--big)}
+footer{margin-top:64px;padding-top:18px;border-top:4px solid var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 28px;font-size:15px}
+.err{padding:40px var(--gut)}
+
+@media(max-width:900px){
+  .stage{height:auto;margin:0;display:flex;flex-direction:column}
+  .stage canvas{position:relative;inset:auto;height:min(74vw,560px)}
+  .say{position:static;width:auto;padding:34px var(--gut) 0}
+  .note{position:static;width:auto;padding:16px var(--gut) 0}
+  .tally{position:static;grid-template-columns:1fr 1fr;justify-items:start;gap:4px 18px;padding:4px var(--gut) 20px}
+  .tally li{align-items:center;line-height:1.2}
+  .tally b{order:0;min-width:1.15em;text-align:left;font-size:36px}
+  .tally .sw{display:none}
+  .time{gap:6px 16px}
+  .track{grid-column:1/-1}
+  .river{display:none}.bars{display:block}
+  .pr,.fail,.end{grid-template-columns:minmax(0,1fr)}
+  .pr .no,.fail .n{margin-bottom:22px}
+}
+@media(max-width:640px){
+  .list{max-height:none}
+  thead{display:none}
+  tr{display:block;padding:12px 0;border-bottom:1px solid #cbd8d5}
+  td{display:block;border:0;padding:1px 0}
+}
+</style>
+</head>
+<body>
+<noscript><p class="err">This report draws itself with JavaScript. The same facts are in morning-report.md next to this file.</p></noscript>
+<div id="app"></div>
+
+<script type="application/json" id="report-data">
+{
+ "schema": 1,
+ "project": "Night Patrol",
+ "target": {
+  "name": "mdsulaimaan/vulpy",
+  "url": "https://github.com/mdsulaimaan/vulpy"
+ },
+ "generatedAt": "2026-12-23T06:22:44.586Z",
+ "shift": {
+  "date": "2026-12-22",
+  "start": "2026-12-22T19:48:50.465Z",
+  "end": "2026-12-23T01:48:51.614Z",
+  "timezone": "Asia/Riyadh",
+  "timezoneLabel": "Riyadh time",
+  "hours": 6,
+  "endedCleanly": true,
+  "heartbeatMinutes": 25
+ },
+ "verdict": "No issues closed last night. 14 fixes failed: 9 hit Gemini’s quota, 5 failed pytest.",
+ "summary": "2 pull requests are waiting for your review. 14 findings were still in the queue when the shift ended.",
+ "counts": {
+  "seen": 43,
+  "closed": 0,
+  "pendingSonar": 0,
+  "waitingOnPr": 2,
+  "skipped": 13,
+  "leftAlone": 15,
+  "failed": 14,
+  "noOutcome": 14
+ },
+ "stats": {
+  "tirionRuns": 17,
+  "rateLimitWaits": 0
+ },
+ "pipeline": [
+  {
+   "id": "scout",
+   "name": "Scout",
+   "does": "Reads open issues from SonarQube",
+   "value": 43,
+   "unit": "findings read"
+  },
+  {
+   "id": "triage",
+   "name": "Triage",
+   "does": "Decides what is safe to fix tonight",
+   "value": 17,
+   "unit": "sent on to fix"
+  },
+  {
+   "id": "fixer",
+   "name": "Tirion fixer",
+   "does": "Writes the fix and a test that proves it",
+   "value": 17,
+   "unit": "Tirion runs"
+  },
+  {
+   "id": "checker",
+   "name": "Checker",
+   "does": "Runs pytest and the guard rails",
+   "value": 0,
+   "unit": "passed"
+  },
+  {
+   "id": "courier",
+   "name": "Courier",
+   "does": "Opens one pull request per issue",
+   "value": 0,
+   "unit": "new pull requests"
+  },
+  {
+   "id": "sonar",
+   "name": "SonarQube",
+   "does": "Checks each pull request again",
+   "value": 0,
+   "unit": "issues confirmed closed"
+  },
+  {
+   "id": "reporter",
+   "name": "Reporter",
+   "does": "Writes this report"
+  }
+ ],
+ "stops": [
+  {
+   "at": "triage",
+   "fate": "waiting",
+   "count": 2,
+   "label": "already have a pull request"
+  },
+  {
+   "at": "fixer",
+   "fate": "skipped",
+   "count": 3,
+   "label": "skipped, Tirion made no change"
+  },
+  {
+   "at": "triage",
+   "fate": "skipped",
+   "count": 10,
+   "label": "outside the allowed paths"
+  },
+  {
+   "at": "scout",
+   "fate": "noOutcome",
+   "count": 14,
+   "label": "never started before the shift ended"
+  },
+  {
+   "at": "fixer",
+   "fate": "failed",
+   "count": 9,
+   "label": "failed on Gemini quota"
+  },
+  {
+   "at": "checker",
+   "fate": "failed",
+   "count": 5,
+   "label": "failed pytest"
+  }
+ ],
+ "periods": [
+  {
+   "from": "2026-12-22T20:53:01.721Z",
+   "to": "2026-12-22T23:45:35.577Z",
+   "kind": "trouble",
+   "label": "first Gemini quota error",
+   "detail": "9 Tirion runs hit the quota between here and the last error."
+  }
+ ],
+ "events": [
+  {
+   "t": "2026-12-22T19:48:50.465Z",
+   "kind": "start",
+   "text": "Shift started"
+  },
+  {
+   "t": "2026-12-22T20:12:54.543Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T20:37:28.319Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T20:53:01.721Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T21:05:02.508Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T21:05:21.416Z",
+   "kind": "failure",
+   "text": "Pytest failed"
+  },
+  {
+   "t": "2026-12-22T21:21:11.603Z",
+   "kind": "failure",
+   "text": "Pytest failed"
+  },
+  {
+   "t": "2026-12-22T21:33:12.387Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T21:34:01.754Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T21:46:22.212Z",
+   "kind": "failure",
+   "text": "Pytest failed"
+  },
+  {
+   "t": "2026-12-22T21:58:22.990Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T22:00:08.477Z",
+   "kind": "failure",
+   "text": "Pytest failed"
+  },
+  {
+   "t": "2026-12-22T22:13:01.776Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T22:25:02.568Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T22:26:01.603Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T22:41:01.671Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T22:53:02.457Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T22:54:01.526Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T23:07:01.762Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T23:19:02.549Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T23:20:02.043Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-22T23:32:23.709Z",
+   "kind": "failure",
+   "text": "Pytest failed"
+  },
+  {
+   "t": "2026-12-22T23:44:24.487Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-22T23:45:35.577Z",
+   "kind": "failure",
+   "text": "Gemini quota error"
+  },
+  {
+   "t": "2026-12-23T00:09:37.128Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T00:33:38.697Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T00:57:40.258Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T01:21:41.837Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T01:45:43.402Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T01:48:51.613Z",
+   "kind": "heartbeat",
+   "text": "Heartbeat"
+  },
+  {
+   "t": "2026-12-23T01:48:51.614Z",
+   "kind": "end",
+   "text": "Shift ended"
+  }
+ ],
+ "findings": [
+  {
+   "file": "bad/libuser.py",
+   "line": 12,
+   "title": "SQL Injection via unsanitized user input in libuser.login()",
+   "severity": "BLOCKER",
+   "stage": "triage",
+   "fate": "waiting",
+   "outcome": "already has a pull request",
+   "t": "2026-12-22T19:48:52.664Z"
+  },
+  {
+   "file": "bad/libapi.py",
+   "line": 22,
+   "title": "Path Traversal via JSON request body in libapi.keygen()",
+   "severity": "BLOCKER",
+   "stage": "triage",
+   "fate": "waiting",
+   "outcome": "already has a pull request",
+   "t": "2026-12-22T20:00:53.812Z"
+  },
+  {
+   "file": "bad/libuser.py",
+   "line": 25,
+   "title": "SQL Injection via HTML form field in libuser.create()",
+   "severity": "BLOCKER",
+   "stage": "fixer",
+   "fate": "skipped",
+   "outcome": "skipped, Tirion made no change",
+   "t": "2026-12-22T20:13:13.039Z"
+  },
+  {
+   "file": "bad/libuser.py",
+   "line": 53,
+   "title": "SQL Injection via HTML form field in libuser.password_change()",
+   "severity": "BLOCKER",
+   "stage": "fixer",
+   "fate": "skipped",
+   "outcome": "skipped, Tirion made no change",
+   "t": "2026-12-22T20:25:27.531Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 23,
+   "title": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-22T23:57:36.369Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 23,
+   "title": "Using dependencies without locking resolved versions is security-sensitive.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T00:09:37.132Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 24,
+   "title": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T00:21:37.917Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 24,
+   "title": "Using dependencies without locking resolved versions is security-sensitive.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T00:33:38.699Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 25,
+   "title": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T00:45:39.488Z"
+  },
+  {
+   "file": ".github/workflows/ci.yml",
+   "line": 25,
+   "title": "Using dependencies without locking resolved versions is security-sensitive.",
+   "severity": "MAJOR",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T00:57:40.260Z"
+  },
+  {
+   "file": "bad/api_post.py",
+   "line": 6,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "skipped",
+   "outcome": "skipped, Tirion made no change",
+   "t": "2026-12-22T20:40:04.483Z"
+  },
+  {
+   "file": "utils/ca-create.py",
+   "line": 31,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T01:09:41.052Z"
+  },
+  {
+   "file": "utils/ca-create.py",
+   "line": 34,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T01:21:41.839Z"
+  },
+  {
+   "file": "utils/ca-create.py",
+   "line": 58,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T01:33:42.625Z"
+  },
+  {
+   "file": "utils/ca-csr-create.py",
+   "line": 12,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "triage",
+   "fate": "skipped",
+   "outcome": "outside the allowed paths",
+   "t": "2026-12-23T01:45:43.404Z"
+  },
+  {
+   "file": "utils/ca-csr-create.py",
+   "line": 35,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/ca-csr-load.py",
+   "line": 13,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/ca-csr-load.py",
+   "line": 16,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/ca-csr-load.py",
+   "line": 19,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/ca-csr-load.py",
+   "line": 35,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-decrypt.py",
+   "line": 14,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-encrypt.py",
+   "line": 14,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-keygen.py",
+   "line": 26,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-keygen.py",
+   "line": 29,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-sign.py",
+   "line": 15,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/rsa-verify.py",
+   "line": 16,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/skey.py",
+   "line": 11,
+   "title": "Make sure that hashing data is safe here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/skey.py",
+   "line": 16,
+   "title": "Make sure that hashing data is safe here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "utils/skey.py",
+   "line": 25,
+   "title": "Make sure that hashing data is safe here.",
+   "severity": "CRITICAL",
+   "stage": "scout",
+   "fate": "noOutcome",
+   "outcome": "never started before the shift ended",
+   "t": null
+  },
+  {
+   "file": "bad/vulpy-ssl.py",
+   "line": 29,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T20:53:01.721Z"
+  },
+  {
+   "file": "bad/vulpy-ssl.py",
+   "line": 29,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "checker",
+   "fate": "failed",
+   "outcome": "failed pytest",
+   "t": "2026-12-22T21:05:21.418Z"
+  },
+  {
+   "file": "bad/brute.py",
+   "line": 21,
+   "title": "Command Injection via command-line argument",
+   "severity": "MAJOR",
+   "stage": "checker",
+   "fate": "failed",
+   "outcome": "failed pytest",
+   "t": "2026-12-22T21:21:11.603Z"
+  },
+  {
+   "file": "bad/brute.py",
+   "line": 21,
+   "title": "Command Argument Injection via command-line argument",
+   "severity": "MAJOR",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T21:34:01.760Z"
+  },
+  {
+   "file": "bad/libapi.py",
+   "line": 14,
+   "title": "Make sure that using this pseudorandom number generator is safe here.",
+   "severity": "MAJOR",
+   "stage": "checker",
+   "fate": "failed",
+   "outcome": "failed pytest",
+   "t": "2026-12-22T21:46:22.213Z"
+  },
+  {
+   "file": "bad/libapi.py",
+   "line": 16,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "checker",
+   "fate": "failed",
+   "outcome": "failed pytest",
+   "t": "2026-12-22T22:00:08.477Z"
+  },
+  {
+   "file": "bad/libapi.py",
+   "line": 20,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T22:13:01.776Z"
+  },
+  {
+   "file": "bad/libapi.py",
+   "line": 33,
+   "title": "Make sure publicly writable directories are used safely here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T22:26:01.603Z"
+  },
+  {
+   "file": "bad/vulpy-ssl.py",
+   "line": 12,
+   "title": "Make sure disabling CSRF protection is safe here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T22:41:01.681Z"
+  },
+  {
+   "file": "bad/vulpy-ssl.py",
+   "line": 13,
+   "title": "\"SECRET_KEY\" detected here, review this potentially hard-coded credential.",
+   "severity": "MAJOR",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T22:54:01.534Z"
+  },
+  {
+   "file": "bad/vulpy.py",
+   "line": 15,
+   "title": "Make sure disabling CSRF protection is safe here.",
+   "severity": "CRITICAL",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T23:07:01.768Z"
+  },
+  {
+   "file": "bad/vulpy.py",
+   "line": 16,
+   "title": "\"SECRET_KEY\" detected here, review this potentially hard-coded credential.",
+   "severity": "MAJOR",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T23:20:02.043Z"
+  },
+  {
+   "file": "bad/vulpy.py",
+   "line": 55,
+   "title": "Make sure this debug feature is deactivated before delivering the code in production.",
+   "severity": "MINOR",
+   "stage": "checker",
+   "fate": "failed",
+   "outcome": "failed pytest",
+   "t": "2026-12-22T23:32:23.709Z"
+  },
+  {
+   "file": "bad/vulpy-ssl.py",
+   "line": 29,
+   "title": "Make sure this debug feature is deactivated before delivering the code in production.",
+   "severity": "MINOR",
+   "stage": "fixer",
+   "fate": "failed",
+   "outcome": "failed on Gemini quota",
+   "t": "2026-12-22T23:45:35.577Z"
+  }
+ ],
+ "checkFirst": [
+  {
+   "number": 1,
+   "title": "SQL Injection via unsanitized user input in libuser.login()",
+   "file": "bad/libuser.py",
+   "line": 12,
+   "rule": "pythonsecurity:S3649",
+   "url": "https://github.com/mdsulaimaan/vulpy/pull/1",
+   "status": "Already open when the shift checked",
+   "why": "Blocker severity. The crew left this finding alone so it wouldn’t open a second pull request."
+  },
+  {
+   "number": 2,
+   "title": "Path Traversal via JSON request body in libapi.keygen()",
+   "file": "bad/libapi.py",
+   "line": 22,
+   "rule": "pythonsecurity:S2083",
+   "url": "https://github.com/mdsulaimaan/vulpy/pull/2",
+   "status": "Already open when the shift checked",
+   "why": "Blocker severity. The crew left this finding alone so it wouldn’t open a second pull request."
+  }
+ ],
+ "failures": [
+  {
+   "title": "Gemini’s quota ran out",
+   "count": 9,
+   "evidence": "RESOURCE_EXHAUSTED",
+   "impact": "Google refused 9 Tirion runs. The crew marked the findings failed and moved on instead of waiting.",
+   "fix": "Raise the Gemini quota, or make the crew pause and retry on quota errors."
+  },
+  {
+   "title": "Pytest failed after the fix",
+   "count": 5,
+   "evidence": "Pytest execution failed",
+   "impact": "None of these fixes could go on to a pull request. The log doesn’t record which tests failed.",
+   "fix": "Run pytest in the target checkout to see the failing tests, and look for test files left over from earlier fixes."
+  }
+ ],
+ "leftAlone": [
+  {
+   "reason": "Already has a pull request",
+   "count": 2,
+   "detail": "Left alone so the crew never opens a second pull request for the same issue.",
+   "items": [
+    "PR #1: bad/libuser.py:12",
+    "PR #2: bad/libapi.py:22"
+   ]
+  },
+  {
+   "reason": "Outside the paths the crew may change",
+   "count": 10,
+   "detail": "CI settings and certificate scripts are off limits.",
+   "items": [
+    ".github/workflows/ci.yml (6 findings)",
+    "utils/ca-create.py (3 findings)",
+    "utils/ca-csr-create.py"
+   ]
+  },
+  {
+   "reason": "Tirion made no change",
+   "count": 3,
+   "detail": "Tirion ran but left the code as it was, so there was nothing to test.",
+   "items": [
+    "bad/libuser.py:25",
+    "bad/libuser.py:53",
+    "bad/api_post.py:6"
+   ]
+  }
+ ],
+ "safety": [
+  {
+   "rule": "Never merges",
+   "detail": "A person merges every pull request."
+  },
+  {
+   "rule": "Never pushes to master",
+   "detail": "Works only on its own branches."
+  },
+  {
+   "rule": "One branch per issue",
+   "detail": "One issue, one branch, one pull request."
+  },
+  {
+   "rule": "Skips open pull requests",
+   "detail": "Leaves an issue alone if a pull request already exists."
+  },
+  {
+   "rule": "Guard rails",
+   "detail": "Size limits on every change, and a cap on pull requests per night."
+  },
+  {
+   "rule": "Stop file",
+   "detail": "Create runs/STOP and the shift ends cleanly after the current step."
+  }
+ ]
+}
+</script>
+
+<script>
+{
+'use strict';
+const app = document.getElementById('app');
+let data = null;
+try { data = JSON.parse(document.getElementById('report-data').textContent); } catch (e) { /* handled below */ }
+
+// Small DOM helper. Text is always set as text, never as markup.
+const el = (tag, cls, ...kids) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.append(...kids.filter(k => k !== null && k !== undefined).map(k => (k instanceof Node ? k : String(k))));
+  return e;
+};
+const NS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const FATES = {
+  closed: ['--mint', 'closed'], pending: ['--sodium', 'waiting for SonarQube'], waiting: ['--sodium', 'waiting for you'],
+  skipped: ['--steel', 'skipped on purpose'], failed: ['--red', 'failed'], noOutcome: ['--idle', 'not finished'],
+};
+const swatch = fate => { const s = el('span', fate === 'noOutcome' || fate === 'pending' ? 'sw o' : 'sw'); s.style.setProperty('--c', `var(${FATES[fate][0]})`); return s; };
+const safeLink = u => typeof u === 'string' && /^https:\/\//.test(u);
+
+if (!data) app.append(el('p', 'err', 'The report data could not be read. Run "npm run report" to build this page from the ledger.'));
+else build(data);
+
+function build(d) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shift = d.shift || {}, counts = d.counts || {}, stats = d.stats || {};
+  const t0 = Date.parse(shift.start), t1 = Date.parse(shift.end), timed = t1 > t0;
+  const fmt = o => new Intl.DateTimeFormat('en-GB', { timeZone: shift.timezone || 'UTC', ...o });
+  const fClock = fmt({ hour: '2-digit', minute: '2-digit', hour12: false }), fDay = fmt({ weekday: 'long', day: 'numeric', month: 'long' });
+  const clockAt = ms => (Number.isFinite(ms) ? fClock.format(ms) : '--:--');
+  const found = (d.findings || []).map(f => ({ ...f, t: f.t ? Math.min(Date.parse(f.t), t1 || Infinity) : null }));
+
+  // ---------- hero ----------
+  const hero = el('header', 'hero');
+  hero.append(el('div', 'top', el('b', '', d.project),
+    el('span', '', timed ? `${fDay.format(t0)}, ${clockAt(t0)} to ${clockAt(t1)} ${shift.timezoneLabel}. ${shift.endedCleanly ? 'Shift ended cleanly' : 'Shift did not end cleanly'}` : 'No shift in the log')));
+  const cut = (d.verdict || '').indexOf('. ');
+  const say = el('div', 'say', el('h1', '', cut > 0 ? d.verdict.slice(0, cut + 1) : d.verdict));
+  const note = el('div', 'note', cut > 0 ? el('p', '', d.verdict.slice(cut + 2)) : null, el('p', '', d.summary));
+  const canvas = el('canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `A city at night with one building for each of the ${found.length} findings. The full list is further down this page.`);
+  const tallyEls = {}, tally = el('ul', 'tally');
+  for (const k of Object.keys(FATES)) {
+    if (!found.some(f => f.fate === k) && k !== 'closed') continue;
+    const b = el('b', 'num', '0'), li = el('li', '', b, FATES[k][1], swatch(k));
+    li.style.setProperty('--c', `var(${FATES[k][0]})`);
+    tallyEls[k] = b; tally.append(li);
+  }
+  const tip = el('div', 'tip'); tip.hidden = true;
+  const stage = el('div', 'stage', say, note, canvas, tally, tip);
+  hero.append(stage);
+  app.append(hero);
+
+  // ---------- time strip ----------
+  const ICON = { play: 'M5 2l15 9L5 20z', pause: 'M4 2h5v18H4zM13 2h5v18h-5z' };
+  const iconPath = sv('path', { d: ICON.play }), icon = sv('svg', { viewBox: '0 0 22 22', 'aria-hidden': 'true' });
+  icon.append(iconPath);
+  const play = el('button', 'play', icon); play.type = 'button';
+  const clock = el('div', 'clock num', clockAt(t1)), range = el('input'), strip = sv('svg', { 'aria-hidden': 'true' }), now = el('p', 'now');
+  Object.assign(range, { type: 'range', id: 'night', min: 0, max: 1000, step: 1, value: 1000 });
+  range.setAttribute('aria-label', 'Time of night');
+  let head = null;
+  const PAD = 8;
+  if (timed) hero.append(el('div', 'time', play, clock, el('div', 'track', strip, range, el('span', 'ring')), now));
+
+  function drawStrip() {
+    const w = strip.clientWidth || 600, X = t => PAD + (t - t0) / (t1 - t0) * (w - PAD * 2), base = 34;
+    strip.replaceChildren();
+    for (const p of d.periods || []) {
+      const a = X(Date.parse(p.from)), b = X(p.to ? Date.parse(p.to) : t1);
+      strip.append(sv('rect', { x: a, y: 0, width: Math.max(2, b - a), height: 56, fill: '#ff5140', opacity: .2 }),
+        sv('text', { x: a + 8, y: 13, style: 'fill:#ffa89d' }, w < 520 ? 'Gemini quota errors' : `${clockAt(Date.parse(p.from))}: ${p.label}`));
+    }
+    let path = `M${PAD} ${base}`;
+    for (const e of d.events || []) {
+      const x = X(Date.parse(e.t));
+      if (e.kind === 'heartbeat') path += `L${x - 7} ${base}l3 4l4 -17l4 24l3 -11`;
+      if (e.kind === 'failure') strip.append(sv('circle', { cx: x, cy: 52, r: 3, fill: '#ff5140' }));
+    }
+    strip.append(sv('path', { d: `${path}L${w - PAD} ${base}`, fill: 'none', stroke: '#ecfaf4', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    const every = w < 520 ? 2 : 1;
+    for (let h = Math.ceil(t0 / 36e5) * 36e5, i = 0; h < t1; h += 36e5, i++) if (i % every === 0) strip.append(sv('text', { x: X(h), y: 75, 'text-anchor': 'middle' }, clockAt(h)));
+    head = sv('g', {});
+    head.append(sv('rect', { x: -1.5, y: -2, width: 3, height: 60, fill: '#ffb02e' }), sv('circle', { cy: -2, r: 7, fill: '#ffb02e' }));
+    strip.append(head);
+    head.setAttribute('transform', `translate(${X(T)} 0)`);
+  }
+
+  // ---------- the city ----------
+  const HEIGHT = { BLOCKER: 1.95, CRITICAL: 1.4, HIGH: 1.4, MAJOR: 1, MINOR: .7, INFO: .55 };
+  const RGB = { closed: [201, 255, 230], pending: [255, 176, 46], waiting: [255, 176, 46], skipped: [121, 180, 208], failed: [255, 81, 64], noOutcome: [95, 133, 139] };
+  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const rows = Math.max(4, Math.ceil(Math.sqrt(found.length / 3))), half = Math.floor(rows / 2), STREET = .55, SIZE = .78;
+  const depth = rows + STREET, blocks = [], districts = [];
+  let cx = 0;
+  for (const st of (d.pipeline || []).filter(s => s.value !== undefined && s.value !== null)) {
+    const mine = found.filter(f => f.stage === st.id).sort((a, b) => (a.t ?? Infinity) - (b.t ?? Infinity));
+    const w = mine.length ? Math.max(1.6, Math.ceil(mine.length / rows)) : 2.1;
+    districts.push({ x: cx, w, name: st.name.replace(' fixer', '').toUpperCase(), n: mine.length });
+    mine.forEach((f, i) => {
+      const r = i % rows;
+      blocks.push({ f, x: cx + Math.floor(i / rows) + .11, y: r + (r >= half ? STREET : 0) + .11, h: (HEIGHT[f.severity] || 1) * (.9 + hash(i + cx) * .2), seed: Math.floor(hash(i * 3 + cx) * 999) });
+    });
+    cx += w + .45;
+  }
+  const lengthX = Math.max(1, cx - .45), LABEL = 1.25;
+  blocks.sort((a, b) => (a.y - a.x) - (b.y - b.x));
+  const visits = blocks.filter(b => b.f.t).sort((a, b) => a.f.t - b.f.t);
+
+  const ctx = canvas.getContext('2d');
+  const PLAY_MS = 16000, speed = timed ? (t1 - t0) / PLAY_MS : 1;
+  let T = timed ? t1 : 0, playing = false, W = 0, H = 0, A = 40, ox = 0, oy = 0, hover = null, visible = true, raf = 0, last = 0;
+  const P = (x, y, z = 0) => [ox + (x + y) * A, oy + (y - x) * A / 2 - z * A];
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
+
+  const glow = {};
+  for (const [k, c] of Object.entries(RGB)) {
+    const s = document.createElement('canvas'); s.width = s.height = 128;
+    const g = s.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, rgba(c, .6)); r.addColorStop(.4, rgba(c, .18)); r.addColorStop(1, rgba(c, 0));
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128); glow[k] = s;
+  }
+  const stars = Array.from({ length: 150 }, (_, i) => [hash(i), hash(i + 500) * .75, hash(i + 900)]);
+
+  function size() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const units = lengthX + depth + LABEL, side = W < 700 ? 8 : 34, top = W < 700 ? 6 : 84;
+    A = Math.min((W - side * 2) / units, (H - top - 26) / (units / 2 + 1.5));
+    ox = (W - units * A) / 2;
+    oy = Math.min(H - 26, H / 2 + (units * A / 2 + top) / 2) - (depth + LABEL) * A / 2;
+  }
+
+  function sky(p) {
+    const dawn = Math.max(0, (p - .55) / .45) ** 1.6;
+    let g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#04100f'); g.addColorStop(1, '#082327');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, b] of stars) { ctx.fillStyle = `rgba(236,250,244,${(.15 + b * .6) * (1 - dawn * .75)})`; ctx.fillRect(x * W, y * H, b > .85 ? 2 : 1.2, b > .85 ? 2 : 1.2); }
+    g = ctx.createRadialGradient(W, 0, 0, W, 0, Math.max(W, H) * .72);
+    g.addColorStop(0, `rgba(255,132,84,${.75 * dawn})`); g.addColorStop(.45, `rgba(214,78,62,${.26 * dawn})`); g.addColorStop(1, 'rgba(214,78,62,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const r = Math.max(14, W * .024), mx = W * (.5 + p * .06), my = H * (.16 - Math.sin(p * Math.PI) * .05);
+    ctx.fillStyle = `rgba(236,250,244,${.95 - dawn * .45})`;
+    ctx.beginPath(); ctx.arc(mx, my, r, -Math.PI / 2, Math.PI / 2); ctx.ellipse(mx, my, r * .45, r, 0, Math.PI / 2, -Math.PI / 2, true); ctx.fill();
+  }
+
+  function slab(x, w, empty) {
+    const a = P(x, 0), b = P(x + w, 0), c = P(x + w, depth), e = P(x, depth), k = A * .16;
+    if (empty) {
+      poly([a, b, c, e]); ctx.setLineDash([5, 6]); ctx.strokeStyle = 'rgba(121,180,190,.5)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+      return;
+    }
+    const low = p => [p[0], p[1] + k];
+    poly([a, e, low(e), low(a)]); ctx.fillStyle = '#123c43'; ctx.fill();
+    poly([e, c, low(c), low(e)]); ctx.fillStyle = '#0c2c32'; ctx.fill();
+    poly([a, b, c, e]); ctx.fillStyle = '#0b2a30'; ctx.fill();
+    const s1 = P(x, half), s2 = P(x + w, half), s3 = P(x + w, half + STREET), s4 = P(x, half + STREET);
+    poly([s1, s2, s3, s4]); ctx.fillStyle = '#071d21'; ctx.fill();
+    const m1 = P(x, half + STREET / 2), m2 = P(x + w, half + STREET / 2);
+    ctx.beginPath(); ctx.moveTo(...m1); ctx.lineTo(...m2); ctx.setLineDash([A * .18, A * .18]); ctx.strokeStyle = 'rgba(255,176,46,.5)'; ctx.lineWidth = Math.max(1, A * .03); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function paint(q) { // district name, lying on the ground
+    const text = `${q.name} ${q.n}`;
+    ctx.save();
+    const o = P(q.x + .05, depth + .2);
+    ctx.transform(A / 100, -A / 200, A / 100, A / 200, o[0], o[1]);
+    ctx.font = '900 100px "Big Shoulders Display","Arial Narrow",sans-serif';
+    const k = Math.min(.84, (q.w + .3) * 100 / ctx.measureText(text).width);
+    ctx.scale(k, k); ctx.textBaseline = 'top';
+    ctx.fillStyle = q.n ? 'rgba(236,250,244,.9)' : 'rgba(121,180,190,.6)';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function tower(b, ms) {
+    const { x, y, h, f } = b, on = f.t !== null && T >= f.t, c = RGB[f.fate];
+    const age = on ? (T - f.t) / speed / 1000 : 0, flash = on ? Math.exp(-age * 2.4) : 0;
+    const z = h * (on && playing ? 1 + flash * .14 : 1);
+    const a0 = P(x, y), d0 = P(x, y + SIZE), c0 = P(x + SIZE, y + SIZE), a = P(x, y, z), bb = P(x + SIZE, y, z), cc = P(x + SIZE, y + SIZE, z), dd = P(x, y + SIZE, z);
+    const tint = on ? .2 + flash * .5 : 0;
+    if (on) { const m = P(x + SIZE / 2, y + SIZE / 2), s = A * (3 + flash * 3); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = f.fate === 'skipped' ? .35 : .8; ctx.drawImage(glow[f.fate], m[0] - s / 2, m[1] - s / 4, s, s / 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+    poly([a0, d0, dd, a]); ctx.fillStyle = rgba(mix([19, 60, 67], c, tint), 1); ctx.fill();
+    poly([d0, c0, cc, dd]); ctx.fillStyle = rgba(mix([11, 38, 43], c, tint * .7), 1); ctx.fill();
+    poly([a, bb, cc, dd]); ctx.fillStyle = rgba(mix([29, 82, 90], c, on ? .62 + flash * .35 : 0), 1); ctx.fill();
+
+    // windows
+    const floors = Math.max(2, Math.round(h * 5)), lit = { closed: 1, waiting: 1, pending: .7, failed: .72, skipped: .42 }[f.fate] || 0;
+    for (const face of [0, 1]) {
+      ctx.beginPath();
+      for (let r = 0; r < floors; r++) for (let k = 0; k < 3; k++) {
+        const id = b.seed + r * 7 + k * 3 + face * 31;
+        const flicker = f.fate === 'failed' && !reduce && hash(id + Math.floor(ms / 170)) > .93;
+        if (hash(id) > (on ? lit : .07) || (on && flicker)) continue;
+        const u0 = SIZE * (.12 + k * .28), u1 = u0 + SIZE * .19, z0 = z * (r + .3) / floors, z1 = z * (r + .78) / floors;
+        const q = face ? [P(x + u0, y + SIZE, z0), P(x + u1, y + SIZE, z0), P(x + u1, y + SIZE, z1), P(x + u0, y + SIZE, z1)] : [P(x, y + u0, z0), P(x, y + u1, z0), P(x, y + u1, z1), P(x, y + u0, z1)];
+        ctx.moveTo(...q[0]); ctx.lineTo(...q[1]); ctx.lineTo(...q[2]); ctx.lineTo(...q[3]); ctx.closePath();
+      }
+      ctx.fillStyle = on ? rgba(mix(c, [255, 255, 255], .12 + flash * .6), face ? .82 : 1) : 'rgba(255,214,140,.4)';
+      ctx.fill();
+    }
+    if (!on) { // still dark: outline only
+      ctx.strokeStyle = 'rgba(150,200,205,.42)'; ctx.lineWidth = 1;
+      poly([a, bb, cc, dd]); ctx.stroke(); ctx.beginPath(); ctx.moveTo(...dd); ctx.lineTo(...d0); ctx.stroke();
+    }
+    const roof = P(x + SIZE / 2, y + SIZE / 2, z);
+    if (on && (f.fate === 'waiting' || f.fate === 'pending' || f.fate === 'closed')) { // beam: a person should look here
+      const len = A * 3.4, g = ctx.createLinearGradient(0, roof[1], 0, roof[1] - len), pulse = reduce ? 1 : .8 + Math.sin(ms / 420) * .2;
+      g.addColorStop(0, rgba(c, .6 * pulse)); g.addColorStop(1, rgba(c, 0));
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g;
+      poly([[roof[0] - A * .05, roof[1]], [roof[0] + A * .05, roof[1]], [roof[0] + A * .42, roof[1] - len], [roof[0] - A * .42, roof[1] - len]]); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (on && f.fate === 'failed') {
+      const blink = reduce ? 1 : (Math.sin(ms / 300 + b.seed) + 1) / 2;
+      ctx.fillStyle = rgba([255, 235, 225], .4 + blink * .6); ctx.beginPath(); ctx.arc(roof[0], roof[1] - A * .1, Math.max(1.5, A * .06), 0, 7); ctx.fill();
+    }
+    if (hover === b) { ctx.strokeStyle = '#ecfaf4'; ctx.lineWidth = 2.5; poly([a, bb, cc, c0, d0, a0]); ctx.stroke(); }
+    b.box = [a, bb, cc, c0, d0, a0];
+  }
+
+  function drone(ms) {
+    if (!visits.length || reduce) return;
+    const i = visits.findLastIndex(v => v.f.t <= T), from = visits[Math.max(0, i)], to = visits[Math.min(visits.length - 1, i + 1)];
+    if (i === visits.length - 1 && !playing) return;
+    const span = to.f.t - from.f.t || 1, raw = Math.min(1, Math.max(0, (T - from.f.t) / span)), k = raw * raw * (3 - 2 * raw);
+    const x = from.x + (to.x - from.x) * k + SIZE / 2, y = from.y + (to.y - from.y) * k + SIZE / 2;
+    const p = P(x, y, 2.9 + Math.sin(ms / 300) * .05), g = P(x, y), s = A * .2;
+    const beam = ctx.createLinearGradient(0, p[1], 0, g[1]);
+    beam.addColorStop(0, 'rgba(236,250,244,.7)'); beam.addColorStop(1, 'rgba(236,250,244,.06)');
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(g[0] - A * .85, g[1]); ctx.ellipse(g[0], g[1], A * .85, A * .42, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = ctx.fillStyle = '#ecfaf4'; ctx.lineWidth = Math.max(1.5, A * .045);
+    ctx.beginPath(); ctx.moveTo(p[0] - s * 1.7, p[1] - s * .5); ctx.lineTo(p[0] + s * 1.7, p[1] - s * .5); ctx.stroke();
+    for (const q of [-1.7, 1.7]) { ctx.beginPath(); ctx.ellipse(p[0] + q * s, p[1] - s * .75, s * (.5 + Math.abs(Math.sin(ms / 25)) * .5), s * .16, 0, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(p[0], p[1] - s * .3, s * .8, s * .5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff5140'; ctx.beginPath(); ctx.arc(p[0], p[1] - s * .3, s * .2, 0, 7); ctx.fill();
+  }
+
+  function draw(ms) {
+    if (!W) return;
+    sky(timed ? (T - t0) / (t1 - t0) : 1);
+    [...districts].reverse().forEach(q => slab(q.x, q.w, !q.n));
+    districts.forEach(paint);
+    blocks.forEach(b => tower(b, ms));
+    drone(ms);
+  }
+
+  const shown = {};
+  function readouts() {
+    for (const [k, b] of Object.entries(tallyEls)) {
+      const n = k === 'noOutcome' ? found.filter(f => f.fate === k || f.t === null || f.t > T).length : found.filter(f => f.fate === k && f.t !== null && f.t <= T).length;
+      if (shown[k] !== n) b.textContent = shown[k] = n;
+    }
+    if (!timed) return;
+    clock.textContent = clockAt(T);
+    const pos = (T - t0) / (t1 - t0);
+    range.value = Math.round(pos * 1000);
+    range.setAttribute('aria-valuetext', clockAt(T));
+    if (head) head.setAttribute('transform', `translate(${PAD + pos * (strip.clientWidth - PAD * 2)} 0)`);
+    const v = visits.findLast(b => b.f.t <= T), key = T >= t1 ? 'end' : v ? v.f.t : 'start';
+    if (shown.now === key) return;
+    shown.now = key;
+    if (key === 'end') now.replaceChildren(el('b', '', shift.endedCleanly ? 'The shift ended cleanly.' : 'The log stops here.'), ' Each building is one finding, and taller means more severe. Point at one to see what happened.');
+    else if (v) now.replaceChildren(el('b', '', `${clockAt(v.f.t)}  ${v.f.file}:${v.f.line}`), ` ${v.f.outcome}`);
+    else now.replaceChildren('The shift starts. Every building is dark.');
+  }
+
+  function setPlaying(on) {
+    playing = on;
+    iconPath.setAttribute('d', on ? ICON.pause : ICON.play);
+    play.setAttribute('aria-label', on ? 'Pause' : 'Replay the night');
+  }
+  function frame(ms) {
+    raf = 0;
+    if (!playing && ms - last < 80) return wake(); // idle lights only need about 12 frames a second
+    const dt = Math.min(400, ms - last); last = ms;
+    if (playing) { T = Math.min(t1, T + dt * speed); if (T >= t1) setPlaying(false); readouts(); }
+    draw(ms);
+    wake();
+  }
+  // Runs only while the city is on screen; with reduced motion, only while playing.
+  function wake() { if (!raf && visible && !document.hidden && (!reduce || playing)) raf = requestAnimationFrame(frame); }
+  const refresh = () => { readouts(); draw(performance.now()); wake(); };
+
+  play.addEventListener('click', () => { if (!playing && T >= t1) T = t0; setPlaying(!playing); refresh(); });
+  range.addEventListener('input', () => { setPlaying(false); T = t0 + range.value / 1000 * (t1 - t0); refresh(); });
+  document.addEventListener('visibilitychange', wake);
+
+  const inside = (x, y, pts) => { let hit = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit; } return hit; };
+  function point(e) {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const b = blocks.findLast(q => q.box && inside(x, y, q.box)) || null;
+    if (b !== hover) {
+      hover = b; tip.hidden = !b; canvas.style.cursor = b ? 'pointer' : '';
+      if (b) tip.replaceChildren(el('b', 'file', `${b.f.file}:${b.f.line}`), b.f.title, el('i', '', swatch(b.f.fate), `${b.f.t ? `${clockAt(b.f.t)}, ` : ''}${b.f.outcome}`));
+      if (reduce) draw(0);
+    }
+    if (b) {
+      const top = b.box[1][1] + canvas.offsetTop, th = tip.offsetHeight;
+      tip.style.left = `${Math.max(8, Math.min(W - 278, b.box[1][0] - 135))}px`;
+      tip.style.top = `${top - th - 12 > 0 ? top - th - 12 : b.box[4][1] + canvas.offsetTop + 12}px`;
+    }
+  }
+  canvas.addEventListener('pointermove', point);
+  canvas.addEventListener('pointerdown', point);
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = null; tip.hidden = true; if (reduce) draw(0); } });
+
+  // ---------- lower bands ----------
+  const band = (cls, title, lead) => { const i = el('div', 'in', el('h2', '', title), lead ? el('p', 'lead', lead) : null), s = el('section', `band ${cls}`, i); app.append(s); return i; };
+
+  const flow = band('flow', `${counts.seen} went in. ${counts.closed} came out closed.`, 'The river is every finding on its way through the crew. Each branch is where some of them stopped.');
+  const river = el('div', 'river'), bars = el('ul', 'bars');
+  flow.append(river, bars);
+  const stages = (d.pipeline || []).filter(s => s.value !== undefined && s.value !== null);
+  const stopsAt = id => (d.stops || []).filter(s => s.at === id && s.count);
+  for (const st of stages) for (const s of stopsAt(st.id)) {
+    const u = el('u'); u.style.width = `${Math.max(2, s.count / counts.seen * 100)}%`;
+    const li = el('li', '', el('b', 'num', s.count), `${st.name}: ${s.label}`, u);
+    li.style.setProperty('--c', `var(${FATES[s.fate][0]})`); bars.append(li);
+  }
+  function drawRiver() {
+    const w = river.clientWidth;
+    if (!w || !counts.seen) return;
+    const k = 190 / counts.seen, y0 = 92, yEnd = 372, slot = s => Math.max(112, s.count * k + 24);
+    const want = stages.map(st => Math.max(118, stopsAt(st.id).reduce((n, s) => n + slot(s), 0) + 26)), scale = w / want.reduce((a, b) => a + b, 0);
+    const svg = sv('svg', { height: yEnd, viewBox: `0 0 ${w} ${yEnd}`, 'aria-hidden': 'true' });
+    river.replaceChildren(svg);
+    river.style.height = `${yEnd + 104}px`;
+    let x = 0, left = counts.seen;
+    stages.forEach((st, i) => {
+      const cw = want[i] * scale, stops = stopsAt(st.id).sort((a, b) => a.count - b.count);
+      const label = el('div', 'st', el('b', '', st.name), el('span', '', `${st.value} ${st.unit}`));
+      Object.assign(label.style, { left: `${x}px`, top: 0, width: `${cw - 10}px` });
+      river.append(label);
+      let dropX = x + 14;
+      for (const s of stops) {
+        const th = s.count * k, y = y0 + (left - s.count / 2) * k, cxs = dropX + th / 2, bend = Math.min(60, Math.max(18, cxs - x));
+        svg.append(sv('path', { d: `M${x} ${y}H${cxs - bend}Q${cxs} ${y} ${cxs} ${y + Math.max(bend, th / 2 + 8)}V${yEnd}`, fill: 'none', stroke: `var(${FATES[s.fate][0]})`, 'stroke-width': Math.max(3, th) }));
+        const lab = el('div', 'sp', el('b', 'num', s.count), s.label);
+        lab.style.setProperty('--c', `var(${FATES[s.fate][0]})`);
+        Object.assign(lab.style, { left: `${dropX}px`, top: `${yEnd + 10}px`, width: `${slot(s) * scale - 14}px` });
+        river.append(lab);
+        dropX += slot(s) * scale; left -= s.count;
+      }
+      if (left > 0) svg.append(sv('rect', { x, y: y0, width: cw + 1, height: left * k, fill: '#ecfaf4' }));
+      else svg.append(sv('line', { x1: x + (stops.length ? cw * .8 : 0), x2: x + cw, y1: y0 + 2, y2: y0 + 2, stroke: '#5f858b', 'stroke-width': 3, 'stroke-dasharray': '3 9' }));
+      x += cw;
+    });
+  }
+
+  const first = d.checkFirst || [];
+  const prs = band('prs', first.length ? 'Check these first' : 'Nothing to review', first.length ? 'Pull requests that need a person, highest risk first. The crew never merges anything.' : 'No pull request is waiting for you this morning.');
+  const prList = el('ol');
+  for (const p of first) {
+    let go = null;
+    if (safeLink(p.url)) { go = el('a', 'go', `Review pull request ${p.number || ''}`); go.href = p.url; go.rel = 'noopener'; }
+    prList.append(el('li', 'pr', el('div', 'no num', `#${p.number || '?'}`), el('div', '', el('h3', '', p.title), el('p', 'file', `${p.file}:${p.line}`), el('p', '', `${p.why} ${p.status}.`), go)));
+  }
+  prs.append(prList);
+
+  if ((d.failures || []).length) {
+    const wrong = band('wrong', 'What went wrong');
+    for (const f of d.failures) wrong.append(el('article', 'fail', el('div', 'n num', f.count), el('div', '', el('h3', '', f.title), f.evidence ? el('code', '', f.evidence) : null, el('p', '', f.impact), el('p', '', el('b', '', 'Suggested fix'), f.fix))));
+  }
+
+  if ((d.leftAlone || []).length) {
+    const alone = band('alone', 'Left alone, on purpose', 'Leaving an issue alone is a decision, not a failure.'), ul = el('ul', 'groups');
+    for (const g of d.leftAlone) ul.append(el('li', '', el('div', 'n num', g.count), el('h3', '', g.reason), el('p', '', g.detail), el('ul', '', ...(g.items || []).map(i => el('li', '', i)))));
+    alone.append(ul);
+  }
+
+  const day = band('day', `All ${found.length} findings`);
+  const chips = el('div', 'chips'), body = el('tbody'), order = [...found].sort((a, b) => (a.t ?? Infinity) - (b.t ?? Infinity));
+  const show = fate => {
+    body.replaceChildren(...order.filter(f => !fate || f.fate === fate).map(f => el('tr', '', el('td', 'num', f.t ? clockAt(f.t) : 'Not reached'), el('td', 'file', `${f.file}:${f.line}`), el('td', '', f.title), el('td', '', f.severity.charAt(0) + f.severity.slice(1).toLowerCase()), el('td', '', el('span', 'out', swatch(f.fate), f.outcome)))));
+    for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.fate === fate));
+  };
+  for (const [k, label] of [['', 'All'], ...Object.entries(FATES).map(([k, v]) => [k, v[1]])]) {
+    const n = k ? found.filter(f => f.fate === k).length : found.length;
+    if (!n) continue;
+    const b = el('button', '', `${label.charAt(0).toUpperCase()}${label.slice(1)} (${n})`); b.type = 'button'; b.dataset.fate = k;
+    b.addEventListener('click', () => show(k)); chips.append(b);
+  }
+  const list = el('div', 'list', el('table', '', el('thead', '', el('tr', '', ...['Time', 'File', 'Issue', 'Severity', 'What happened'].map(h => el('th', '', h)))), body));
+  list.tabIndex = 0; list.setAttribute('role', 'region'); list.setAttribute('aria-label', 'All findings');
+  day.append(chips, list);
+  show('');
+
+  const beats = (d.events || []).filter(e => e.kind === 'heartbeat').length;
+  const nums = el('dl', 'nums');
+  for (const [k, v] of [['Hours on shift', shift.hours], ['Tirion runs', stats.tirionRuns], ['Heartbeats logged', beats], ['Rate-limit waits', stats.rateLimitWaits]]) if (v !== null && v !== undefined) nums.append(el('div', '', el('dt', '', k), el('dd', 'num', v)));
+  day.append(el('div', 'end',
+    el('section', '', el('h2', '', 'What the crew will never do'), el('ul', 'rules', ...(d.safety || []).map(r => el('li', '', el('b', '', r.rule), r.detail)))),
+    el('section', '', el('h2', '', 'The shift'), nums)));
+  const foot = el('footer', '', el('span', '', 'Built by the Night Patrol reporter from the shift ledger and event log.'));
+  if (d.target && d.target.name) { const a = el(safeLink(d.target.url) ? 'a' : 'span', '', d.target.name); if (safeLink(d.target.url)) { a.href = d.target.url; a.rel = 'noopener'; } foot.append(el('span', '', 'Target: ', a)); }
+  day.append(foot);
+
+  // ---------- start ----------
+  if (timed) document.title = `${d.project} morning report, ${fmt({ day: 'numeric', month: 'short' }).format(t0)}`;
+  const layout = () => { size(); if (timed) drawStrip(); drawRiver(); refresh(); };
+  const watch = new ResizeObserver(layout);
+  watch.observe(stage); watch.observe(river);
+  const seen = new IntersectionObserver(es => { visible = es[0].isIntersecting; last = performance.now(); wake(); });
+  seen.observe(canvas);
+  document.fonts.ready.then(() => draw(performance.now()));
+  document.fonts.load('900 40px "Big Shoulders Display"').then(() => draw(performance.now())).catch(() => {});
+  setPlaying(false);
+  if (timed && !reduce && visits.length) { T = t0; setPlaying(true); }
+  layout();
+}
+}
+</script>
+</body>
+</html>

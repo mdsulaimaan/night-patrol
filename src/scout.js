@@ -39,4 +39,7 @@ async function runScout() {
   }
 }
 
-runScout();
+runScout().catch(err => {
+  console.error(`[Scout Fatal Error] ${err.message}`);
+  process.exit(1);
+});

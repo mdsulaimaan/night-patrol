@@ -1,0 +1,95 @@
+# Finding Fix Brief
+
+## Finding Details
+- **Rule**: python:S5443
+- **File**: bad/api_post.py
+- **Line**: 6
+- **Message**: Make sure publicly writable directories are used safely here.
+- **Severity**: CRITICAL
+
+## Rule Description
+<p>Using publicly writable directories such as <code>/tmp</code> to store temporary files exposes an application to race condition
+vulnerabilities.</p>
+<h2>Why is this an issue?</h2>
+<p>Operating systems provide globally writable directories—such as <code>/tmp</code> on Linux or <code>\Windows\Temp</code> on Windows—where any user
+can create, read, and modify files. When an application creates files in these directories with predictable names, it becomes vulnerable to race
+conditions: an attacker can create a file with the same name before the application does, potentially causing the application to read or write
+attacker-controlled content.</p>
+<p>This rule raises an issue when it detects hard-coded paths to publicly writable directories, such as:</p>
+<ul>
+  <li><code>/tmp</code></li>
+  <li><code>/var/tmp</code></li>
+  <li><code>/usr/tmp</code></li>
+  <li><code>/dev/shm</code></li>
+  <li><code>/dev/mqueue</code></li>
+  <li><code>/run/lock</code></li>
+  <li><code>/var/run/lock</code></li>
+  <li><code>/Library/Caches</code></li>
+  <li><code>/Users/Shared</code></li>
+  <li><code>/private/tmp</code></li>
+  <li><code>/private/var/tmp</code></li>
+  <li><code>\Windows\Temp</code></li>
+  <li><code>\Temp</code></li>
+  <li><code>\TMP</code></li>
+  <li><code>%USERPROFILE%\AppData\Local\Temp</code></li>
+</ul>
+<p>It also raises an issue when it detects reads of environment variables that point to publicly writable directories: <code>TMP</code>,
+<code>TMPDIR</code>, and <code>TEMP</code>.</p>
+<h3>What is the potential impact?</h3>
+<h4>Information disclosure</h4>
+<p>By winning the race condition, an attacker can access files written by the application to a publicly writable directory. If those files contain
+sensitive data—credentials, session tokens, or personal information—the attacker can read them before the application removes them.</p>
+<h4>Data tampering</h4>
+<p>An attacker can replace or modify a file before the application reads it, causing the application to process attacker-controlled content. This can
+result in data corruption, unexpected behavior, or indirect code execution. The risk is significantly higher when the application runs with elevated
+privileges.</p>
+<h2>How to fix it in Python Standard Library</h2>
+<p>Use the <code>tempfile</code> module, which creates temporary files with unpredictable names in a secure location.</p>
+<h3>Code examples</h3>
+<h4>Noncompliant code example</h4>
+<pre data-diff-id="1" data-diff-type="noncompliant">
+file = open("/tmp/temporary_file","w+") # Noncompliant
+</pre>
+<pre data-diff-id="2" data-diff-type="noncompliant">
+tmp_dir = os.environ.get('TMPDIR') # Noncompliant
+file = open(tmp_dir+"/temporary_file","w+")
+</pre>
+<h4>Compliant solution</h4>
+<pre data-diff-id="1" data-diff-type="compliant">
+import tempfile
+
+file = tempfile.TemporaryFile(dir="/tmp/my_subdirectory", mode="w+") # Compliant
+</pre>
+<pre data-diff-id="2" data-diff-type="compliant">
+import tempfile
+
+file = tempfile.TemporaryFile()
+</pre>
+<h2>Resources</h2>
+<h3>Documentation</h3>
+<ul>
+  <li><a href="https://docs.python.org/3/library/tempfile.html">Python tempfile module</a></li>
+</ul>
+<h3>Articles &amp; blog posts</h3>
+<ul>
+  <li><a href="https://owasp.org/www-community/vulnerabilities/Insecure_Temporary_File">OWASP, Insecure Temporary File</a></li>
+</ul>
+<h3>Standards</h3>
+<ul>
+  <li>OWASP - <a href="https://owasp.org/Top10/A01_2021-Broken_Access_Control/">Top 10 2021 Category A1 - Broken Access Control</a></li>
+  <li>OWASP - <a href="https://github.com/OWASP/Top10/blob/master/2017/en/0xa5-broken-access-control.md">Top 10 2017 Category A5 - Broken Access
+  Control</a></li>
+  <li>OWASP - <a href="https://github.com/OWASP/Top10/blob/master/2017/en/0xa3-sensitive-data-disclosure.md">Top 10 2017 Category A3 - Sensitive Data
+  Exposure</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/377">CWE-377 - Insecure Temporary File</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/379">CWE-379 - Creation of Temporary File in Directory with Incorrect Permissions</a></li>
+  <li>STIG Viewer - <a href="https://stigviewer.com/stigs/application_security_and_development/2024-12-06/finding/V-222567">Application Security and
+  Development: V-222567</a> - The application must not be vulnerable to race conditions.</li>
+</ul>
+
+## Instructions
+1. Fix ONLY this issue with the smallest safe change.
+2. Add or update a pytest test in `tests/` that fails on the old code and passes on your fix.
+3. Run pytest to verify all tests pass.
+4. Do NOT touch other issues or change the smoke tests.
+5. Finish with a two-sentence summary of what changed and why it is safe.

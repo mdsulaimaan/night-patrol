@@ -1,0 +1,733 @@
+[
+  {
+    "key": "AaKDPEcAglu_8UNwd87_",
+    "rule": "pythonsecurity:S3649",
+    "severity": "BLOCKER",
+    "file": "bad/libuser.py",
+    "line": 12,
+    "message": "SQL Injection via unsanitized user input in libuser.login()",
+    "status": "waiting",
+    "reason": "already has PR #1",
+    "branch": "",
+    "prUrl": "https://github.com/mdsulaimaan/vulpy/pull/1",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T19:48:52.664Z"
+    }
+  },
+  {
+    "key": "AaKDPEacglu_8UNwd879",
+    "rule": "pythonsecurity:S2083",
+    "severity": "BLOCKER",
+    "file": "bad/libapi.py",
+    "line": 22,
+    "message": "Path Traversal via JSON request body in libapi.keygen()",
+    "status": "waiting",
+    "reason": "already has PR #2",
+    "branch": "",
+    "prUrl": "https://github.com/mdsulaimaan/vulpy/pull/2",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T20:00:53.812Z"
+    }
+  },
+  {
+    "key": "AaKDPEcAglu_8UNwd87-",
+    "rule": "pythonsecurity:S3649",
+    "severity": "BLOCKER",
+    "file": "bad/libuser.py",
+    "line": 25,
+    "message": "SQL Injection via HTML form field in libuser.create()",
+    "status": "skipped",
+    "reason": "no change made",
+    "branch": "patrol/AaKDPEcAglu_8UNwd87-",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T20:13:13.039Z"
+    }
+  },
+  {
+    "key": "AaKDPEcAglu_8UNwd88A",
+    "rule": "pythonsecurity:S3649",
+    "severity": "BLOCKER",
+    "file": "bad/libuser.py",
+    "line": 53,
+    "message": "SQL Injection via HTML form field in libuser.password_change()",
+    "status": "skipped",
+    "reason": "no change made",
+    "branch": "patrol/AaKDPEcAglu_8UNwd88A",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T20:25:27.531Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88B",
+    "rule": "githubactions:S8541",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 23,
+    "message": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T23:57:36.369Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88C",
+    "rule": "githubactions:S8544",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 23,
+    "message": "Using dependencies without locking resolved versions is security-sensitive.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T00:09:37.132Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88D",
+    "rule": "githubactions:S8541",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 24,
+    "message": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T00:21:37.917Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88E",
+    "rule": "githubactions:S8544",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 24,
+    "message": "Using dependencies without locking resolved versions is security-sensitive.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T00:33:38.699Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88F",
+    "rule": "githubactions:S8541",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 25,
+    "message": "Omitting \"--only-binary :all:\" can lead to the execution of setup scripts. Make sure it is safe here.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T00:45:39.488Z"
+    }
+  },
+  {
+    "key": "AaKDPEcQglu_8UNwd88G",
+    "rule": "githubactions:S8544",
+    "severity": "MAJOR",
+    "file": ".github/workflows/ci.yml",
+    "line": 25,
+    "message": "Using dependencies without locking resolved versions is security-sensitive.",
+    "status": "skipped",
+    "reason": "Skipped: path .github/workflows/ci.yml is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T00:57:40.260Z"
+    }
+  },
+  {
+    "key": "AaKDIbEPG47W3Y_QD_wJ",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/api_post.py",
+    "line": 6,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "skipped",
+    "reason": "no change made",
+    "branch": "patrol/AaKDIbEPG47W3Y_QD_wJ",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-22T20:40:04.483Z"
+    }
+  },
+  {
+    "key": "AaKDIbEoG47W3Y_QD_xC",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-create.py",
+    "line": 31,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "skipped",
+    "reason": "Skipped: path utils/ca-create.py is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T01:09:41.052Z"
+    }
+  },
+  {
+    "key": "AaKDIbEoG47W3Y_QD_xD",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-create.py",
+    "line": 34,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "skipped",
+    "reason": "Skipped: path utils/ca-create.py is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.900Z",
+      "updated": "2026-12-23T01:21:41.839Z"
+    }
+  },
+  {
+    "key": "AaKDIbEoG47W3Y_QD_xG",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-create.py",
+    "line": 58,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "skipped",
+    "reason": "Skipped: path utils/ca-create.py is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-23T01:33:42.625Z"
+    }
+  },
+  {
+    "key": "AaKDIbEkG47W3Y_QD_w-",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-create.py",
+    "line": 12,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "skipped",
+    "reason": "Skipped: path utils/ca-csr-create.py is excluded (.github/ or utils/)",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-23T01:45:43.404Z"
+    }
+  },
+  {
+    "key": "AaKDIbEkG47W3Y_QD_w_",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-create.py",
+    "line": 35,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xN",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-load.py",
+    "line": 13,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xO",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-load.py",
+    "line": 16,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xP",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-load.py",
+    "line": 19,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xS",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/ca-csr-load.py",
+    "line": 35,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEjG47W3Y_QD_w9",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-decrypt.py",
+    "line": 14,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEoG47W3Y_QD_xH",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-encrypt.py",
+    "line": 14,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEqG47W3Y_QD_xI",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-keygen.py",
+    "line": 26,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEqG47W3Y_QD_xJ",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-keygen.py",
+    "line": 29,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEmG47W3Y_QD_xB",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-sign.py",
+    "line": 15,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbElG47W3Y_QD_xA",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "utils/rsa-verify.py",
+    "line": 16,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xK",
+    "rule": "python:S4790",
+    "severity": "CRITICAL",
+    "file": "utils/skey.py",
+    "line": 11,
+    "message": "Make sure that hashing data is safe here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xL",
+    "rule": "python:S4790",
+    "severity": "CRITICAL",
+    "file": "utils/skey.py",
+    "line": 16,
+    "message": "Make sure that hashing data is safe here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbErG47W3Y_QD_xM",
+    "rule": "python:S4790",
+    "severity": "CRITICAL",
+    "file": "utils/skey.py",
+    "line": 25,
+    "message": "Make sure that hashing data is safe here.",
+    "status": "queued",
+    "reason": "",
+    "branch": "",
+    "prUrl": "",
+    "attempts": 0,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T19:48:51.901Z"
+    }
+  },
+  {
+    "key": "AaKDIbEgG47W3Y_QD_w3",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/vulpy-ssl.py",
+    "line": 29,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEgG47W3Y_QD_w3",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T20:53:01.721Z"
+    }
+  },
+  {
+    "key": "AaKDIbEgG47W3Y_QD_w4",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/vulpy-ssl.py",
+    "line": 29,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "failed",
+    "reason": "Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest",
+    "branch": "patrol/AaKDIbEgG47W3Y_QD_w4",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T21:05:21.418Z"
+    }
+  },
+  {
+    "key": "AaKDIbEeG47W3Y_QD_wy",
+    "rule": "pythonsecurity:S8701",
+    "severity": "MAJOR",
+    "file": "bad/brute.py",
+    "line": 21,
+    "message": "Command Injection via command-line argument",
+    "status": "failed",
+    "reason": "Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest",
+    "branch": "patrol/AaKDIbEeG47W3Y_QD_wy",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T21:21:11.603Z"
+    }
+  },
+  {
+    "key": "AaKDIbEeG47W3Y_QD_wz",
+    "rule": "pythonsecurity:S8705",
+    "severity": "MAJOR",
+    "file": "bad/brute.py",
+    "line": 21,
+    "message": "Command Argument Injection via command-line argument",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEeG47W3Y_QD_wz",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T21:34:01.760Z"
+    }
+  },
+  {
+    "key": "AaKDIbEYG47W3Y_QD_wl",
+    "rule": "python:S2245",
+    "severity": "MAJOR",
+    "file": "bad/libapi.py",
+    "line": 14,
+    "message": "Make sure that using this pseudorandom number generator is safe here.",
+    "status": "failed",
+    "reason": "Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest",
+    "branch": "patrol/AaKDIbEYG47W3Y_QD_wl",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T21:46:22.213Z"
+    }
+  },
+  {
+    "key": "AaKDIbEYG47W3Y_QD_wm",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/libapi.py",
+    "line": 16,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "failed",
+    "reason": "Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest",
+    "branch": "patrol/AaKDIbEYG47W3Y_QD_wm",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T22:00:08.477Z"
+    }
+  },
+  {
+    "key": "AaKDIbEYG47W3Y_QD_wn",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/libapi.py",
+    "line": 20,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEYG47W3Y_QD_wn",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T22:13:01.776Z"
+    }
+  },
+  {
+    "key": "AaKDIbEYG47W3Y_QD_wo",
+    "rule": "python:S5443",
+    "severity": "CRITICAL",
+    "file": "bad/libapi.py",
+    "line": 33,
+    "message": "Make sure publicly writable directories are used safely here.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEYG47W3Y_QD_wo",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T22:26:01.603Z"
+    }
+  },
+  {
+    "key": "AaKDIbEgG47W3Y_QD_w0",
+    "rule": "python:S4502",
+    "severity": "CRITICAL",
+    "file": "bad/vulpy-ssl.py",
+    "line": 12,
+    "message": "Make sure disabling CSRF protection is safe here.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEgG47W3Y_QD_w0",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T22:41:01.681Z"
+    }
+  },
+  {
+    "key": "AaKDIbEgG47W3Y_QD_w1",
+    "rule": "python:S2068",
+    "severity": "MAJOR",
+    "file": "bad/vulpy-ssl.py",
+    "line": 13,
+    "message": "\"SECRET_KEY\" detected here, review this potentially hard-coded credential.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEgG47W3Y_QD_w1",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T22:54:01.534Z"
+    }
+  },
+  {
+    "key": "AaKDIbEhG47W3Y_QD_w5",
+    "rule": "python:S4502",
+    "severity": "CRITICAL",
+    "file": "bad/vulpy.py",
+    "line": 15,
+    "message": "Make sure disabling CSRF protection is safe here.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEhG47W3Y_QD_w5",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T23:07:01.768Z"
+    }
+  },
+  {
+    "key": "AaKDIbEhG47W3Y_QD_w6",
+    "rule": "python:S2068",
+    "severity": "MAJOR",
+    "file": "bad/vulpy.py",
+    "line": 16,
+    "message": "\"SECRET_KEY\" detected here, review this potentially hard-coded credential.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEhG47W3Y_QD_w6",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T23:20:02.043Z"
+    }
+  },
+  {
+    "key": "AaKDIbEhG47W3Y_QD_w7",
+    "rule": "python:S4507",
+    "severity": "MINOR",
+    "file": "bad/vulpy.py",
+    "line": 55,
+    "message": "Make sure this debug feature is deactivated before delivering the code in production.",
+    "status": "failed",
+    "reason": "Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest",
+    "branch": "patrol/AaKDIbEhG47W3Y_QD_w7",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T23:32:23.709Z"
+    }
+  },
+  {
+    "key": "AaKDIbEgG47W3Y_QD_w2",
+    "rule": "python:S4507",
+    "severity": "MINOR",
+    "file": "bad/vulpy-ssl.py",
+    "line": 29,
+    "message": "Make sure this debug feature is deactivated before delivering the code in production.",
+    "status": "failed",
+    "reason": "Tirion execution failed",
+    "branch": "patrol/AaKDIbEgG47W3Y_QD_w2",
+    "prUrl": "",
+    "attempts": 1,
+    "timestamps": {
+      "created": "2026-12-22T19:48:51.901Z",
+      "updated": "2026-12-22T23:45:35.577Z"
+    }
+  }
+]

@@ -1,0 +1,73 @@
+# Finding Fix Brief
+
+## Finding Details
+- **Rule**: python:S4507
+- **File**: bad/vulpy-ssl.py
+- **Line**: 29
+- **Message**: Make sure this debug feature is deactivated before delivering the code in production.
+- **Severity**: MINOR
+
+## Rule Description
+<p>Development tools and frameworks usually have options to make debugging easier for developers, but these features should never be enabled for
+applications deployed in production.</p>
+<h2>Why is this an issue?</h2>
+<p>Debug instructions or error messages can leak detailed information about the system, such as the application’s path, file names, or stack traces.
+The rule flags configurations and API calls that enable debug features, including stack trace printing, verbose logging, debug mode flags, and remote
+debugging endpoints.</p>
+<h3>What is the potential impact?</h3>
+<h4>Information disclosure</h4>
+<p>Attackers can exploit debug output to learn internal application details, file paths, stack traces, and configuration data that can be leveraged to
+craft further attacks.</p>
+<h4>Increased attack surface</h4>
+<p>Debug features may expose remote debugging endpoints, profiling APIs, or detailed error pages that significantly increase the attack surface of the
+application.</p>
+<h2>How to fix it in Django</h2>
+<h3>Code examples</h3>
+<p>Debug features should be disabled or guarded by environment checks before deploying to production.</p>
+<h4>Noncompliant code example</h4>
+<p><code>django.conf.settings.configure</code> is called with debug settings enabled in the <a
+href="https://docs.djangoproject.com/en/3.0/topics/settings/">Django settings</a>:</p>
+<pre data-diff-id="1" data-diff-type="noncompliant">
+from django.conf import settings
+
+settings.configure(DEBUG=True)  # Noncompliant
+settings.configure(DEBUG_PROPAGATE_EXCEPTIONS=True)  # Noncompliant
+
+def custom_config(config):
+    settings.configure(default_settings=config, DEBUG=True)  # Noncompliant
+</pre>
+<p>Inside <code>settings.py</code> or <code>global_settings.py</code>, which are the default configuration files for a Django application:</p>
+<pre data-diff-id="2" data-diff-type="noncompliant">
+DEBUG = True  # Noncompliant
+DEBUG_PROPAGATE_EXCEPTIONS = True  # Noncompliant
+</pre>
+<h4>Compliant solution</h4>
+<pre data-diff-id="1" data-diff-type="compliant">
+from django.conf import settings
+
+settings.configure(DEBUG=False)
+settings.configure(DEBUG_PROPAGATE_EXCEPTIONS=False)
+
+def custom_config(config):
+    settings.configure(default_settings=config, DEBUG=False)
+</pre>
+<pre data-diff-id="2" data-diff-type="compliant">
+DEBUG = False
+DEBUG_PROPAGATE_EXCEPTIONS = False
+</pre>
+<h2>Resources</h2>
+<h3>Standards</h3>
+<ul>
+  <li>OWASP - <a href="https://owasp.org/Top10/A05_2021-Security_Misconfiguration/">Top 10 2021 Category A5 - Security Misconfiguration</a></li>
+  <li>OWASP - <a href="https://github.com/OWASP/Top10/blob/master/2017/en/0xa3-sensitive-data-disclosure.md">Top 10 2017 Category A3 - Sensitive Data
+  Exposure</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/489">CWE-489 - Active Debug Code</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/215">CWE-215 - Information Exposure Through Debug Information</a></li>
+</ul>
+
+## Instructions
+1. Fix ONLY this issue with the smallest safe change.
+2. Add or update a pytest test in `tests/` that fails on the old code and passes on your fix.
+3. Run pytest to verify all tests pass.
+4. Do NOT touch other issues or change the smoke tests.
+5. Finish with a two-sentence summary of what changed and why it is safe.

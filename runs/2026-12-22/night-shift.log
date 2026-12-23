@@ -1,0 +1,309 @@
+[2026-12-22T19:48:50.465Z] [SHIFT] shift started
+[2026-12-22T19:48:50.466Z] [SHIFT] shift will end at 2026-12-23T01:48:50.466Z
+[2026-12-22T19:48:50.467Z] [SHIFT] Running scout to fetch new findings...
+[2026-12-22T19:48:50.467Z] [SCOUT] HTTP GET https://sonarcloud.io/api/issues/search?projectKeys=mdsulaimaan_vulpy&types=VULNERABILITY&statuses=OPEN%2CCONFIRMED%2CREOPENED&p=1&ps=100&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T19:48:51.622Z] [SCOUT] HTTP GET https://sonarcloud.io/api/hotspots/search?projectKey=mdsulaimaan_vulpy&status=TO_REVIEW&p=1&ps=100 (attempt 1/3)
+[2026-12-22T19:48:51.902Z] [SHIFT] Scout added 43 new findings.
+[2026-12-22T19:48:51.903Z] [SHIFT] Starting processing for finding: AaKDPEcAglu_8UNwd87_
+[2026-12-22T19:48:52.663Z] [SHIFT] Finding AaKDPEcAglu_8UNwd87_ already has open PR #1
+[2026-12-22T19:48:52.665Z] [SHIFT] Finding AaKDPEcAglu_8UNwd87_ failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T19:48:52.666Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T20:00:53.124Z] [SHIFT] Starting processing for finding: AaKDPEacglu_8UNwd879
+[2026-12-22T20:00:53.812Z] [SHIFT] Finding AaKDPEacglu_8UNwd879 already has open PR #2
+[2026-12-22T20:00:53.814Z] [SHIFT] Finding AaKDPEacglu_8UNwd879 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T20:00:53.814Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T20:12:54.543Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=0, failed=0, waiting=0, queued=41, pr_open=0
+[2026-12-22T20:12:54.546Z] [SHIFT] Starting processing for finding: AaKDPEcAglu_8UNwd87-
+[2026-12-22T20:12:55.081Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDPEcAglu_8UNwd87-
+[2026-12-22T20:12:55.965Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T20:12:55.993Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDPEcAglu_8UNwd87- origin/master
+[2026-12-22T20:12:56.023Z] [SHIFT] triage: fix, low, Fixing finding in bad/libuser.py
+[2026-12-22T20:12:56.023Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=pythonsecurity%3AS3649&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T20:12:57.393Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T20:12:57.395Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T20:13:13.012Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T20:13:13.013Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T20:13:13.023Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T20:13:13.031Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T20:13:13.039Z] [SHIFT] No change made for AaKDPEcAglu_8UNwd87-. Marking as skipped.
+[2026-12-22T20:13:13.040Z] [SHIFT] Finding AaKDPEcAglu_8UNwd87- failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T20:13:13.040Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T20:25:13.811Z] [SHIFT] Starting processing for finding: AaKDPEcAglu_8UNwd88A
+[2026-12-22T20:25:14.366Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDPEcAglu_8UNwd88A
+[2026-12-22T20:25:15.117Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T20:25:15.146Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDPEcAglu_8UNwd88A origin/master
+[2026-12-22T20:25:15.167Z] [SHIFT] triage: fix, low, Fixing finding in bad/libuser.py
+[2026-12-22T20:25:15.167Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=pythonsecurity%3AS3649&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T20:25:16.024Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T20:25:16.024Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T20:25:27.501Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T20:25:27.502Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T20:25:27.513Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T20:25:27.522Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T20:25:27.531Z] [SHIFT] No change made for AaKDPEcAglu_8UNwd88A. Marking as skipped.
+[2026-12-22T20:25:27.531Z] [SHIFT] Finding AaKDPEcAglu_8UNwd88A failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T20:25:27.531Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T20:37:28.319Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=2, failed=0, waiting=0, queued=39, pr_open=0
+[2026-12-22T20:37:28.322Z] [SHIFT] Starting processing for finding: AaKDIbEPG47W3Y_QD_wJ
+[2026-12-22T20:37:28.806Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEPG47W3Y_QD_wJ
+[2026-12-22T20:37:29.813Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T20:37:29.838Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEPG47W3Y_QD_wJ origin/master
+[2026-12-22T20:37:29.860Z] [SHIFT] triage: fix, low, Fixing finding in bad/api_post.py
+[2026-12-22T20:37:29.861Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T20:37:30.304Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T20:37:30.305Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T20:40:04.455Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T20:40:04.455Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T20:40:04.466Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T20:40:04.475Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T20:40:04.482Z] [SHIFT] No change made for AaKDIbEPG47W3Y_QD_wJ. Marking as skipped.
+[2026-12-22T20:40:04.483Z] [SHIFT] Finding AaKDIbEPG47W3Y_QD_wJ failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T20:40:04.483Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T20:52:05.264Z] [SHIFT] Starting processing for finding: AaKDIbEgG47W3Y_QD_w3
+[2026-12-22T20:52:05.786Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEgG47W3Y_QD_w3
+[2026-12-22T20:52:06.767Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T20:52:06.793Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEgG47W3Y_QD_w3 origin/master
+[2026-12-22T20:52:06.814Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy-ssl.py
+[2026-12-22T20:52:06.814Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T20:52:07.358Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T20:52:07.358Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T20:53:01.721Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T20:53:01.721Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.845076039s.
+[2026-12-22T20:53:01.721Z] [SHIFT] Tirion failed for AaKDIbEgG47W3Y_QD_w3
+[2026-12-22T20:53:01.722Z] [SHIFT] Finding AaKDIbEgG47W3Y_QD_w3 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T20:53:01.722Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T21:05:02.508Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=1, waiting=0, queued=37, pr_open=0
+[2026-12-22T21:05:02.509Z] [SHIFT] Starting processing for finding: AaKDIbEgG47W3Y_QD_w4
+[2026-12-22T21:05:03.111Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEgG47W3Y_QD_w4
+[2026-12-22T21:05:03.983Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T21:05:04.010Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEgG47W3Y_QD_w4 origin/master
+[2026-12-22T21:05:04.031Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy-ssl.py
+[2026-12-22T21:05:04.031Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T21:05:04.599Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T21:05:04.599Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T21:05:21.209Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T21:05:21.209Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T21:05:21.221Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T21:05:21.231Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T21:05:21.241Z] [CHECKER] Running pytest verification...
+[2026-12-22T21:05:21.416Z] [CHECKER] Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:05:21.417Z] [SHIFT] Guard rails or pytest failed for AaKDIbEgG47W3Y_QD_w4: Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:05:21.418Z] [SHIFT] Finding AaKDIbEgG47W3Y_QD_w4 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T21:05:21.418Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T21:17:22.194Z] [SHIFT] Starting processing for finding: AaKDIbEeG47W3Y_QD_wy
+[2026-12-22T21:17:22.793Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEeG47W3Y_QD_wy
+[2026-12-22T21:17:23.724Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T21:17:23.749Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEeG47W3Y_QD_wy origin/master
+[2026-12-22T21:17:23.768Z] [SHIFT] triage: fix, low, Fixing finding in bad/brute.py
+[2026-12-22T21:17:23.768Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=pythonsecurity%3AS8701&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T21:17:24.501Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T21:17:24.501Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T21:21:11.397Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T21:21:11.397Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T21:21:11.409Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T21:21:11.418Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T21:21:11.427Z] [CHECKER] Running pytest verification...
+[2026-12-22T21:21:11.603Z] [CHECKER] Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:21:11.603Z] [SHIFT] Guard rails or pytest failed for AaKDIbEeG47W3Y_QD_wy: Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:21:11.604Z] [SHIFT] Finding AaKDIbEeG47W3Y_QD_wy failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T21:21:11.604Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T21:33:12.387Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=3, waiting=0, queued=35, pr_open=0
+[2026-12-22T21:33:12.388Z] [SHIFT] Starting processing for finding: AaKDIbEeG47W3Y_QD_wz
+[2026-12-22T21:33:13.072Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEeG47W3Y_QD_wz
+[2026-12-22T21:33:13.996Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T21:33:14.024Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEeG47W3Y_QD_wz origin/master
+[2026-12-22T21:33:14.046Z] [SHIFT] triage: fix, low, Fixing finding in bad/brute.py
+[2026-12-22T21:33:14.046Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=pythonsecurity%3AS8705&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T21:33:14.819Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T21:33:14.820Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T21:34:01.754Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T21:34:01.754Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.712597743s.; the exhausted quota counts input tokens, with a stated limit of 250000. Every request carries tool schemas, instructions, and any AGENTS.md ahead of your prompt — Tirion budgets 12000 tokens for that framing alone — so if one request exceeds the limit, waiting cannot clear it and a model with a larger token quota is the fix
+[2026-12-22T21:34:01.760Z] [SHIFT] Tirion failed for AaKDIbEeG47W3Y_QD_wz
+[2026-12-22T21:34:01.761Z] [SHIFT] Finding AaKDIbEeG47W3Y_QD_wz failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T21:34:01.761Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T21:46:02.541Z] [SHIFT] Starting processing for finding: AaKDIbEYG47W3Y_QD_wl
+[2026-12-22T21:46:03.116Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEYG47W3Y_QD_wl
+[2026-12-22T21:46:03.884Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T21:46:03.912Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEYG47W3Y_QD_wl origin/master
+[2026-12-22T21:46:03.935Z] [SHIFT] triage: fix, low, Fixing finding in bad/libapi.py
+[2026-12-22T21:46:03.935Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS2245&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T21:46:04.459Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T21:46:04.459Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T21:46:22.004Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T21:46:22.004Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T21:46:22.016Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T21:46:22.026Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T21:46:22.035Z] [CHECKER] Running pytest verification...
+[2026-12-22T21:46:22.212Z] [CHECKER] Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:46:22.213Z] [SHIFT] Guard rails or pytest failed for AaKDIbEYG47W3Y_QD_wl: Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T21:46:22.214Z] [SHIFT] Finding AaKDIbEYG47W3Y_QD_wl failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T21:46:22.214Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T21:58:22.990Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=5, waiting=0, queued=33, pr_open=0
+[2026-12-22T21:58:22.991Z] [SHIFT] Starting processing for finding: AaKDIbEYG47W3Y_QD_wm
+[2026-12-22T21:58:23.570Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEYG47W3Y_QD_wm
+[2026-12-22T21:58:24.397Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T21:58:24.421Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEYG47W3Y_QD_wm origin/master
+[2026-12-22T21:58:24.440Z] [SHIFT] triage: fix, low, Fixing finding in bad/libapi.py
+[2026-12-22T21:58:24.441Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T21:58:25.179Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T21:58:25.180Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T22:00:08.269Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T22:00:08.270Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T22:00:08.282Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T22:00:08.292Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T22:00:08.301Z] [CHECKER] Running pytest verification...
+[2026-12-22T22:00:08.477Z] [CHECKER] Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T22:00:08.477Z] [SHIFT] Guard rails or pytest failed for AaKDIbEYG47W3Y_QD_wm: Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T22:00:08.477Z] [SHIFT] Finding AaKDIbEYG47W3Y_QD_wm failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T22:00:08.477Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T22:12:09.260Z] [SHIFT] Starting processing for finding: AaKDIbEYG47W3Y_QD_wn
+[2026-12-22T22:12:09.858Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEYG47W3Y_QD_wn
+[2026-12-22T22:12:10.871Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T22:12:10.895Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEYG47W3Y_QD_wn origin/master
+[2026-12-22T22:12:10.913Z] [SHIFT] triage: fix, low, Fixing finding in bad/libapi.py
+[2026-12-22T22:12:10.913Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T22:12:11.788Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T22:12:11.788Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T22:13:01.776Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T22:13:01.776Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.838954755s.
+[2026-12-22T22:13:01.776Z] [SHIFT] Tirion failed for AaKDIbEYG47W3Y_QD_wn
+[2026-12-22T22:13:01.776Z] [SHIFT] Finding AaKDIbEYG47W3Y_QD_wn failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T22:13:01.776Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T22:25:02.568Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=7, waiting=0, queued=31, pr_open=0
+[2026-12-22T22:25:02.569Z] [SHIFT] Starting processing for finding: AaKDIbEYG47W3Y_QD_wo
+[2026-12-22T22:25:03.170Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEYG47W3Y_QD_wo
+[2026-12-22T22:25:03.980Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T22:25:04.007Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEYG47W3Y_QD_wo origin/master
+[2026-12-22T22:25:04.028Z] [SHIFT] triage: fix, low, Fixing finding in bad/libapi.py
+[2026-12-22T22:25:04.028Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS5443&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T22:25:04.818Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T22:25:04.818Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T22:26:01.602Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T22:26:01.603Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.815234195s.
+[2026-12-22T22:26:01.603Z] [SHIFT] Tirion failed for AaKDIbEYG47W3Y_QD_wo
+[2026-12-22T22:26:01.603Z] [SHIFT] Finding AaKDIbEYG47W3Y_QD_wo failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T22:26:01.603Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T22:38:02.385Z] [SHIFT] Starting processing for finding: AaKDIbEgG47W3Y_QD_w0
+[2026-12-22T22:38:02.953Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEgG47W3Y_QD_w0
+[2026-12-22T22:38:03.813Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T22:38:03.838Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEgG47W3Y_QD_w0 origin/master
+[2026-12-22T22:38:03.858Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy-ssl.py
+[2026-12-22T22:38:03.858Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS4502&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T22:38:04.393Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T22:38:04.394Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T22:41:01.671Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T22:41:01.671Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.939294389s.; the exhausted quota counts input tokens, with a stated limit of 250000. Every request carries tool schemas, instructions, and any AGENTS.md ahead of your prompt — Tirion budgets 12000 tokens for that framing alone — so if one request exceeds the limit, waiting cannot clear it and a model with a larger token quota is the fix
+[2026-12-22T22:41:01.680Z] [SHIFT] Tirion failed for AaKDIbEgG47W3Y_QD_w0
+[2026-12-22T22:41:01.681Z] [SHIFT] Finding AaKDIbEgG47W3Y_QD_w0 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T22:41:01.681Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T22:53:02.457Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=9, waiting=0, queued=29, pr_open=0
+[2026-12-22T22:53:02.458Z] [SHIFT] Starting processing for finding: AaKDIbEgG47W3Y_QD_w1
+[2026-12-22T22:53:03.142Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEgG47W3Y_QD_w1
+[2026-12-22T22:53:03.919Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T22:53:03.946Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEgG47W3Y_QD_w1 origin/master
+[2026-12-22T22:53:03.965Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy-ssl.py
+[2026-12-22T22:53:03.966Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS2068&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T22:53:04.912Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T22:53:04.913Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T22:54:01.526Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T22:54:01.526Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.859318742s.; the exhausted quota counts input tokens, with a stated limit of 250000. Every request carries tool schemas, instructions, and any AGENTS.md ahead of your prompt — Tirion budgets 12000 tokens for that framing alone — so if one request exceeds the limit, waiting cannot clear it and a model with a larger token quota is the fix
+[2026-12-22T22:54:01.534Z] [SHIFT] Tirion failed for AaKDIbEgG47W3Y_QD_w1
+[2026-12-22T22:54:01.535Z] [SHIFT] Finding AaKDIbEgG47W3Y_QD_w1 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T22:54:01.535Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T23:06:02.315Z] [SHIFT] Starting processing for finding: AaKDIbEhG47W3Y_QD_w5
+[2026-12-22T23:06:02.855Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEhG47W3Y_QD_w5
+[2026-12-22T23:06:03.661Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T23:06:03.687Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEhG47W3Y_QD_w5 origin/master
+[2026-12-22T23:06:03.707Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy.py
+[2026-12-22T23:06:03.707Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS4502&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T23:06:04.259Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T23:06:04.259Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T23:07:01.761Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T23:07:01.762Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.635205344s.; the exhausted quota counts input tokens, with a stated limit of 250000. Every request carries tool schemas, instructions, and any AGENTS.md ahead of your prompt — Tirion budgets 12000 tokens for that framing alone — so if one request exceeds the limit, waiting cannot clear it and a model with a larger token quota is the fix
+[2026-12-22T23:07:01.767Z] [SHIFT] Tirion failed for AaKDIbEhG47W3Y_QD_w5
+[2026-12-22T23:07:01.768Z] [SHIFT] Finding AaKDIbEhG47W3Y_QD_w5 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T23:07:01.768Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T23:19:02.549Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=11, waiting=0, queued=27, pr_open=0
+[2026-12-22T23:19:02.550Z] [SHIFT] Starting processing for finding: AaKDIbEhG47W3Y_QD_w6
+[2026-12-22T23:19:03.103Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEhG47W3Y_QD_w6
+[2026-12-22T23:19:03.928Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T23:19:03.955Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEhG47W3Y_QD_w6 origin/master
+[2026-12-22T23:19:03.976Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy.py
+[2026-12-22T23:19:03.976Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS2068&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T23:19:04.644Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T23:19:04.644Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T23:20:02.043Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T23:20:02.043Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 59.999731618s.
+[2026-12-22T23:20:02.043Z] [SHIFT] Tirion failed for AaKDIbEhG47W3Y_QD_w6
+[2026-12-22T23:20:02.043Z] [SHIFT] Finding AaKDIbEhG47W3Y_QD_w6 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T23:20:02.043Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T23:32:02.832Z] [SHIFT] Starting processing for finding: AaKDIbEhG47W3Y_QD_w7
+[2026-12-22T23:32:03.347Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEhG47W3Y_QD_w7
+[2026-12-22T23:32:04.136Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T23:32:04.163Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEhG47W3Y_QD_w7 origin/master
+[2026-12-22T23:32:04.185Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy.py
+[2026-12-22T23:32:04.185Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS4507&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T23:32:04.789Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T23:32:04.790Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T23:32:23.497Z] [FIXER] Tirion execution completed with exitCode=0, status=succeeded
+[2026-12-22T23:32:23.498Z] [FIXER] Executing git in ../vulpy: git diff --stat
+[2026-12-22T23:32:23.509Z] [FIXER] Executing git in ../vulpy: git diff --name-only
+[2026-12-22T23:32:23.519Z] [FIXER] Executing git in ../vulpy: git diff --shortstat
+[2026-12-22T23:32:23.529Z] [CHECKER] Running pytest verification...
+[2026-12-22T23:32:23.709Z] [CHECKER] Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T23:32:23.709Z] [SHIFT] Guard rails or pytest failed for AaKDIbEhG47W3Y_QD_w7: Pytest execution failed: Command failed: ../vulpy/.venv/bin/pytest
+[2026-12-22T23:32:23.710Z] [SHIFT] Finding AaKDIbEhG47W3Y_QD_w7 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T23:32:23.710Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T23:44:24.487Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=3, failed=13, waiting=0, queued=25, pr_open=0
+[2026-12-22T23:44:24.488Z] [SHIFT] Starting processing for finding: AaKDIbEgG47W3Y_QD_w2
+[2026-12-22T23:44:25.032Z] [FIXER] Executing git in ../vulpy: git ls-remote --heads origin patrol/AaKDIbEgG47W3Y_QD_w2
+[2026-12-22T23:44:25.783Z] [FIXER] Executing git in ../vulpy: git symbolic-ref refs/remotes/origin/HEAD
+[2026-12-22T23:44:25.808Z] [FIXER] Executing git in ../vulpy: git checkout -B patrol/AaKDIbEgG47W3Y_QD_w2 origin/master
+[2026-12-22T23:44:25.826Z] [SHIFT] triage: fix, low, Fixing finding in bad/vulpy-ssl.py
+[2026-12-22T23:44:25.826Z] [SCOUT] HTTP GET https://sonarcloud.io/api/rules/show?key=python%3AS4507&organization=mdsulaimaan (attempt 1/3)
+[2026-12-22T23:44:26.617Z] [FIXER] Vortex checks are off (VORTEX_ENABLED is false).
+[2026-12-22T23:44:26.618Z] [FIXER] Running Tirion subagent on target ../vulpy...
+[2026-12-22T23:45:35.577Z] [FIXER] Tirion execution completed with exitCode=1, status=failed
+[2026-12-22T23:45:35.577Z] [FIXER] Tirion subagent error: provider request failed: Google rejected request (RESOURCE_EXHAUSTED): You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 8h14m25.86390213s. · wait for Google's daily reset or ask Google for more quota
+[2026-12-22T23:45:35.577Z] [SHIFT] Tirion failed for AaKDIbEgG47W3Y_QD_w2
+[2026-12-22T23:45:35.578Z] [SHIFT] Finding AaKDIbEgG47W3Y_QD_w2 failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T23:45:35.585Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-22T23:57:36.367Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88B in excluded path: .github/workflows/ci.yml
+[2026-12-22T23:57:36.371Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88B failed, skipped, or waiting. Moving to next finding.
+[2026-12-22T23:57:36.371Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T00:09:37.128Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=4, failed=14, waiting=0, queued=23, pr_open=0
+[2026-12-23T00:09:37.131Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88C in excluded path: .github/workflows/ci.yml
+[2026-12-23T00:09:37.133Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88C failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T00:09:37.133Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T00:21:37.915Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88D in excluded path: .github/workflows/ci.yml
+[2026-12-23T00:21:37.918Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88D failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T00:21:37.919Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T00:33:38.697Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=6, failed=14, waiting=0, queued=21, pr_open=0
+[2026-12-23T00:33:38.698Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88E in excluded path: .github/workflows/ci.yml
+[2026-12-23T00:33:38.700Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88E failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T00:33:38.701Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T00:45:39.487Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88F in excluded path: .github/workflows/ci.yml
+[2026-12-23T00:45:39.489Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88F failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T00:45:39.490Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T00:57:40.258Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=8, failed=14, waiting=0, queued=19, pr_open=0
+[2026-12-23T00:57:40.259Z] [SHIFT] Skipping finding AaKDPEcQglu_8UNwd88G in excluded path: .github/workflows/ci.yml
+[2026-12-23T00:57:40.261Z] [SHIFT] Finding AaKDPEcQglu_8UNwd88G failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T00:57:40.262Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T01:09:41.051Z] [SHIFT] Skipping finding AaKDIbEoG47W3Y_QD_xC in excluded path: utils/ca-create.py
+[2026-12-23T01:09:41.053Z] [SHIFT] Finding AaKDIbEoG47W3Y_QD_xC failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T01:09:41.054Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T01:21:41.837Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=10, failed=14, waiting=0, queued=17, pr_open=0
+[2026-12-23T01:21:41.838Z] [SHIFT] Skipping finding AaKDIbEoG47W3Y_QD_xD in excluded path: utils/ca-create.py
+[2026-12-23T01:21:41.840Z] [SHIFT] Finding AaKDIbEoG47W3Y_QD_xD failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T01:21:41.840Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T01:33:42.624Z] [SHIFT] Skipping finding AaKDIbEoG47W3Y_QD_xG in excluded path: utils/ca-create.py
+[2026-12-23T01:33:42.626Z] [SHIFT] Finding AaKDIbEoG47W3Y_QD_xG failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T01:33:42.627Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T01:45:43.402Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=12, failed=14, waiting=0, queued=15, pr_open=0
+[2026-12-23T01:45:43.403Z] [SHIFT] Skipping finding AaKDIbEkG47W3Y_QD_w- in excluded path: utils/ca-csr-create.py
+[2026-12-23T01:45:43.405Z] [SHIFT] Finding AaKDIbEkG47W3Y_QD_w- failed, skipped, or waiting. Moving to next finding.
+[2026-12-23T01:45:43.406Z] [SHIFT] Pausing for 12 minutes before next finding.
+[2026-12-23T01:48:51.612Z] [SHIFT] Shift stopped or time expired during pause.
+[2026-12-23T01:48:51.613Z] [SHIFT] HEARTBEAT counts: closed=0, skipped=13, failed=14, waiting=0, queued=14, pr_open=0
+[2026-12-23T01:48:51.614Z] [SHIFT] shift ended cleanly
+[2026-12-23T01:48:51.621Z] [SHIFT] Generated morning report at runs/2026-12-22/morning-report.md and runs/2026-12-22/morning-report.html

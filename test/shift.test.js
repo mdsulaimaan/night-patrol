@@ -186,3 +186,50 @@ test('redact() leaves PR URLs containing github unchanged while redacting tokens
   assert.strictEqual(redactedMessage.includes(token), false, 'Token should be redacted');
   assert.strictEqual(redactedMessage.includes('https://github.com'), true, 'URL domain should remain intact');
 });
+
+test('TirionRunner returns retry_later on RESOURCE_EXHAUSTED / quota / 429 error output', async () => {
+  const { determineTirionOutcome } = await import('../src/tools/tirion.js');
+
+  // RESOURCE_EXHAUSTED with non-zero exit code -> retry_later
+  assert.strictEqual(determineTirionOutcome({ exitCode: 1, stdout: 'Error: RESOURCE_EXHAUSTED' }), 'retry_later');
+  // quota with non-zero exit code -> retry_later
+  assert.strictEqual(determineTirionOutcome({ exitCode: 1, stdout: 'You exceeded your quota' }), 'retry_later');
+  // 429 with non-zero exit code -> retry_later
+  assert.strictEqual(determineTirionOutcome({ exitCode: 1, stderr: 'HTTP 429 Too Many Requests' }), 'retry_later');
+  // exitCode 75 -> retry_later
+  assert.strictEqual(determineTirionOutcome({ exitCode: 75, stdout: 'some message' }), 'retry_later');
+  // exitCode 0 even if output mentions quota -> succeeded
+  assert.strictEqual(determineTirionOutcome({ exitCode: 0, stdout: 'quota reached message' }), 'succeeded');
+  // any other error -> failed
+  assert.strictEqual(determineTirionOutcome({ exitCode: 1, stdout: 'SyntaxError: unexpected token' }), 'failed');
+});
+
+test('prepareBranch stashes leftover files using a temporary git repo', async () => {
+  const tmpRepoDir = path.join(process.cwd(), 'runs', 'test-git-stash-' + Date.now());
+  fs.mkdirSync(tmpRepoDir, { recursive: true });
+
+  const { execSync } = await import('child_process');
+  execSync('git init', { cwd: tmpRepoDir });
+  execSync('git config user.name "Test User"', { cwd: tmpRepoDir });
+  execSync('git config user.email "test@example.com"', { cwd: tmpRepoDir });
+  fs.writeFileSync(path.join(tmpRepoDir, 'initial.txt'), 'hello', 'utf8');
+  execSync('git add initial.txt && git commit -m "initial"', { cwd: tmpRepoDir });
+
+  // Create an untracked file and modified file
+  fs.writeFileSync(path.join(tmpRepoDir, 'untracked.txt'), 'untracked data', 'utf8');
+  fs.writeFileSync(path.join(tmpRepoDir, 'initial.txt'), 'modified', 'utf8');
+
+  const GitTool = (await import('../src/tools/git.js')).default;
+  const git = new GitTool({ TARGET_REPO_DIR: tmpRepoDir, TARGET_GITHUB_REPO: 'test/repo', GITHUB_TOKEN: '' });
+  
+  const branch = git.prepareBranch('patrol/test-finding');
+  assert.strictEqual(branch, 'patrol/test-finding');
+
+  // Verify working tree is clean (changes were stashed successfully)
+  const status = execSync('git status --porcelain', { cwd: tmpRepoDir, encoding: 'utf8' }).trim();
+  assert.strictEqual(status, '');
+
+  fs.rmSync(tmpRepoDir, { recursive: true, force: true });
+});
+
+

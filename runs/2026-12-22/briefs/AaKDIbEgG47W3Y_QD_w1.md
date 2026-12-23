@@ -1,0 +1,55 @@
+# Finding Fix Brief
+
+## Finding Details
+- **Rule**: python:S2068
+- **File**: bad/vulpy-ssl.py
+- **Line**: 13
+- **Message**: "SECRET_KEY" detected here, review this potentially hard-coded credential.
+- **Severity**: MAJOR
+
+## Rule Description
+<h2>Why is this an issue?</h2>
+<p>Hard-coding credentials in source code or binaries makes it easy for attackers to extract sensitive information, especially in distributed or
+open-source applications. This practice exposes your application to significant security risks.</p>
+<p>This rule flags instances of hard-coded credentials used in database and LDAP connections. It looks for hard-coded credentials in connection
+strings, and for variable names that match any of the patterns from the provided list.</p>
+<p>In the past, it has led to the following vulnerabilities:</p>
+<ul>
+  <li><a href="https://www.cve.org/CVERecord?id=CVE-2019-13466">CVE-2019-13466</a></li>
+  <li><a href="https://www.cve.org/CVERecord?id=CVE-2018-15389">CVE-2018-15389</a></li>
+</ul>
+<h2>How to fix it</h2>
+<p>Credentials should be stored in a configuration file that is not committed to the code repository, in a database, or managed by your cloud
+provider’s secrets management service. If a password is exposed in the source code, it must be changed immediately.</p>
+<h3>Code Examples</h3>
+<h4>Noncompliant code example</h4>
+<pre data-diff-id="1" data-diff-type="noncompliant">
+username = 'admin'
+password = 'admin' # Noncompliant
+usernamePassword = 'user=admin&amp;password=admin' # Noncompliant
+</pre>
+<h4>Compliant solution</h4>
+<pre data-diff-id="1" data-diff-type="compliant">
+import os
+
+username = os.getenv("username") # Compliant
+password = os.getenv("password") # Compliant
+usernamePassword = 'user=%s&amp;password=%s' % (username, password) # Compliant
+</pre>
+<h2>Resources</h2>
+<ul>
+  <li>OWASP - <a href="https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/">Top 10 2021 Category A7 - Identification and
+  Authentication Failures</a></li>
+  <li>OWASP - <a href="https://github.com/OWASP/Top10/blob/master/2017/en/0xa2-broken-authentication.md">Top 10 2017 Category A2 - Broken
+  Authentication</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/798">CWE-798 - Use of Hard-coded Credentials</a></li>
+  <li>CWE - <a href="https://cwe.mitre.org/data/definitions/259">CWE-259 - Use of Hard-coded Password</a></li>
+  <li>Derived from FindSecBugs rule <a href="https://h3xstream.github.io/find-sec-bugs/bugs.htm#HARD_CODE_PASSWORD">Hard Coded Password</a></li>
+</ul>
+
+## Instructions
+1. Fix ONLY this issue with the smallest safe change.
+2. Add or update a pytest test in `tests/` that fails on the old code and passes on your fix.
+3. Run pytest to verify all tests pass.
+4. Do NOT touch other issues or change the smoke tests.
+5. Finish with a two-sentence summary of what changed and why it is safe.

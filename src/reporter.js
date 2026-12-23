@@ -9,6 +9,7 @@ import path from 'path';
 import Ledger from './ledger.js';
 import config from './config.js';
 import logger, { redact } from './log.js';
+import { buildReportData, needsReview, renderDashboard } from './report-data.js';
 import { AgentWorkflowRunner, ProviderRegistry } from '@future-agi/omega-core';
 
 async function generateReport(dateStr = new Date().toISOString().slice(0, 10)) {
@@ -79,9 +80,9 @@ async function generateReport(dateStr = new Date().toISOString().slice(0, 10)) {
   }
 
   // 2. "Check these first" (up to 3 PRs a human should review first, highest risk first)
-  const prFindings = findings.filter(f => f.prUrl && f.status !== 'closed');
+  const prFindings = findings.filter(needsReview);
   // Sort by severity / risk
-  const sevWeight = { BLOCKER: 1, HIGH: 2, MAJOR: 3, MINOR: 4, INFO: 5 };
+  const sevWeight = { BLOCKER: 1, CRITICAL: 2, HIGH: 2, MAJOR: 3, MINOR: 4, INFO: 5 };
   prFindings.sort((a, b) => (sevWeight[a.severity] || 3) - (sevWeight[b.severity] || 3));
   const checkFirst = prFindings.slice(0, 3);
 
@@ -163,72 +164,10 @@ async function generateReport(dateStr = new Date().toISOString().slice(0, 10)) {
   const mdPath = path.join(runsDir, 'morning-report.md');
   fs.writeFileSync(mdPath, mdContent, 'utf8');
 
-  // Build HTML Report (self-contained, dark night theme, phone readable)
-  const htmlContent = redact(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Night Patrol Handover Report - ${dateStr}</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; line-height: 1.6; }
-    .container { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    h1 { color: #38bdf8; border-bottom: 2px solid #334155; padding-bottom: 10px; margin-top: 0; }
-    h2 { color: #38bdf8; margin-top: 30px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
-    blockquote { background: #0f172a; border-left: 4px solid #38bdf8; margin: 0; padding: 15px; border-radius: 0 8px 8px 0; font-size: 1.1em; color: #f8fafc; }
-    ul { padding-left: 20px; }
-    li { margin-bottom: 10px; }
-    a { color: #38bdf8; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: monospace; color: #f43f5e; }
-    pre { background: #0f172a; padding: 15px; border-radius: 8px; overflow-x: auto; color: #cbd5e1; font-size: 0.9em; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-top: 20px; }
-    .stat-card { background: #0f172a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #334155; }
-    .stat-num { font-size: 1.8em; font-weight: bold; color: #38bdf8; }
-    .stat-label { font-size: 0.9em; color: #94a3b8; margin-top: 5px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>🌙 Night Patrol Handover (${dateStr})</h1>
-    
-    <blockquote>${redact(oneLineSummary)}</blockquote>
-
-    <h2>1. Overnight in One Line</h2>
-    <p>${redact(oneLineSummary)}</p>
-
-    <h2>2. Check These First</h2>
-    <ul>
-      ${checkFirst.length === 0 ? '<li>No pull requests pending human review.</li>' : checkFirst.map(f => `<li><strong><a href="${redact(f.prUrl)}" target="_blank">${f.key}</a></strong> (${f.severity}, rule <code>${f.rule}</code> in <code>${f.file}:${f.line}</code>): Review fix for ${f.message}.</li>`).join('')}
-    </ul>
-
-    <h2>3. Closed Overnight</h2>
-    <ul>
-      ${closedFindings.length === 0 ? '<li>No issues fully closed and verified overnight.</li>' : closedFindings.map(f => `<li><strong>${f.key}</strong> (<code>${f.file}:${f.line}</code>) — Rule: ${f.rule}. ${f.prUrl ? `<a href="${redact(f.prUrl)}" target="_blank">PR Link</a>.` : ''} SonarQube verdict: ${f.reason || 'Verified'}.</li>`).join('')}
-    </ul>
-
-    <h2>4. Left Alone, and Why</h2>
-    <ul>
-      ${leftAloneFindings.length === 0 ? '<li>No findings were left alone or failed.</li>' : leftAloneFindings.map(f => `<li><strong>${f.key}</strong> (<code>${f.file}:${f.line}</code>) [Status: <code>${f.status}</code>]: ${redact(f.reason || 'No detailed reason.')}</li>`).join('')}
-    </ul>
-
-    <h2>5. Patrol Log</h2>
-    <pre>${redact(timeline.slice(-50).join('\n'))}</pre>
-
-    <h2>6. Numbers</h2>
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-num">${hoursOnShift}h</div><div class="stat-label">Hours on Shift</div></div>
-      <div class="stat-card"><div class="stat-num">${totalSeen}</div><div class="stat-label">Findings Seen</div></div>
-      <div class="stat-card"><div class="stat-num">${closed}</div><div class="stat-label">Closed</div></div>
-      <div class="stat-card"><div class="stat-num">${skipped}</div><div class="stat-label">Skipped</div></div>
-      <div class="stat-card"><div class="stat-num">${failed}</div><div class="stat-label">Failed</div></div>
-      <div class="stat-card"><div class="stat-num">${tirionRuns}</div><div class="stat-label">Tirion Runs</div></div>
-      <div class="stat-card"><div class="stat-num">${modelCalls}</div><div class="stat-label">Model Calls</div></div>
-      <div class="stat-card"><div class="stat-num">${rateLimitWaits}</div><div class="stat-label">Rate-Limit Waits</div></div>
-    </div>
-  </div>
-</body>
-</html>`);
+  // Build the HTML dashboard from templates/morning-report.html
+  const htmlContent = redact(renderDashboard(buildReportData({
+    findings, events, checkFirst, dateStr, targetRepo: config.TARGET_GITHUB_REPO,
+  })));
 
   const htmlPath = path.join(runsDir, 'morning-report.html');
   fs.writeFileSync(htmlPath, htmlContent, 'utf8');

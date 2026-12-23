@@ -2,6 +2,11 @@
 
 Night Patrol is an overnight autonomous AI agent crew running on Omega (Future AGI's agent framework) that continuously scouts, fixes, and verifies security vulnerabilities in target codebases (such as the `vulpy` fork at `../vulpy`).
 
+## 2026-12-22 Shift Summary
+During the 2026-12-22 shift (6 hours duration), Night Patrol saw 43 findings, skipped 13 (including excluded paths in `.github/workflows/` and `utils/`), left 2 waiting on SonarQube with open PRs, and encountered 14 failures (mostly due to pytest test failures on specific fix attempts or Google Gemini API free-tier rate limits / quota exhaustion). No issues were fully closed overnight, but PRs were opened and are available for review. For full details, see [runs/2026-12-22/morning-report.md](runs/2026-12-22/morning-report.md) or visit [https://mdsulaimaan.github.io/night-patrol/](https://mdsulaimaan.github.io/night-patrol/).
+
+---
+
 ## What Night Patrol Does
 1. **Scouting & Queueing**: Periodically fetches open security findings and vulnerabilities from SonarQube Cloud, avoids duplicates in an atomic ledger, and prioritizes application code in `bad/`.
 2. **Autonomous Fixing & Verification**: Iteratively prepares isolated branches, runs the `triage` agent, executes Tirion coding subagents using precise briefs, runs pytest guard rails, commits changes securely without secrets, and opens pull requests.

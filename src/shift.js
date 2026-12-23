@@ -493,9 +493,9 @@ async function runShift() {
       logger.log('shift', `Finding ${nextFinding.key} completed successfully. Pause reset to normal: ${currentPauseMin} minutes.`);
       console.log(`[Shift] Success! Pause is normal: ${currentPauseMin} minutes.`);
     } else if (result.rateLimited) {
-      currentPauseMin = Math.min(currentPauseMin * 2, 60);
-      logger.log('shift', `Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
-      console.log(`[Shift] Rate limit encountered. Doubled pause to ${currentPauseMin} minutes.`);
+      currentPauseMin = currentPauseMin === 0 ? (config.PAUSE_BETWEEN_FINDINGS_MIN || 5) * 2 : Math.min(currentPauseMin * 2, 60);
+      logger.log('shift', `Rate limit or retry_later encountered. Doubled pause to ${currentPauseMin} minutes.`);
+      console.log(`[Shift] Rate limit or retry_later encountered. Doubled pause to ${currentPauseMin} minutes.`);
     } else {
       logger.log('shift', `Finding ${nextFinding.key} failed, skipped, or waiting. Moving to next finding.`);
       console.log(`[Shift] Finding skipped/waiting/failed. Moving on.`);
@@ -534,5 +534,9 @@ async function runShift() {
 export { processFinding, runShift };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  runShift();
+  runShift().catch(err => {
+    logger.log('shift', `Fatal shift error: ${redact(err.message)}`);
+    console.error(`[Shift Fatal Error] ${redact(err.message)}`);
+    process.exit(1);
+  });
 }
